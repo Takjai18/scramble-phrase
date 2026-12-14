@@ -6,4 +6,5 @@ feature_list.json
 *.test.mjs
 .git
 .gitignore
+.wrangler
 node_modules
