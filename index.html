@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🀄 翻方言｜文字重組破冰遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================================================================
+       Template: cozy-tabletop (日系桌遊咖啡廳)
+       ======================================================================== */
+    :root {
+      --bg-page: #F6EFE2;
+      --bg-table-dots: radial-gradient(rgba(43, 33, 24, 0.08) 1.25px, transparent 1.25px);
+      --bg-surface: #FFFDF8;
+      --bg-kraft: #EAE0CC;
+      --bg-navbar: #EFE6D5;
+      --accent-terracotta: #D95D39;
+      --accent-terracotta-dark: #A83F22;
+      --accent-forest: #2E6F5E;
+      --accent-forest-dark: #1E4D40;
+      --accent-ochre: #E09F3E;
+      --accent-ochre-dark: #B07822;
+      --accent-indigo: #3D5A80;
+      --accent-indigo-dark: #283D59;
+      --text-primary: #2B2118;
+      --text-muted: #6E5D4F;
+      --border-card: 2px solid #D9CCB4;
+      --radius-card: 20px;
+      --radius-btn: 14px;
+      --shadow-tile: 0 4px 0 #D0C0A3;
+      --shadow-card: 0 8px 20px rgba(43, 33, 24, 0.08);
+      --font-display: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+      --font-body: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+
+      /* Explicit Z-Index Stacking Contract */
+      --z-hud: 150;
+      --z-overlay: 300;
+      --z-modal: 500;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-page);
+      background-image: var(--bg-table-dots);
+      background-size: 20px 20px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ========================================================================
+       Top Navigation Bar
+       ======================================================================== */
+    .top-navbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-hud);
+      background: var(--bg-navbar);
+      border-bottom: 2px solid #D9CCB4;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 10px rgba(43, 33, 24, 0.06);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--bg-surface);
+      border: 1.5px solid #D9CCB4;
+      color: var(--text-muted);
+    }
+
+    .nav-badge.online {
+      border-color: var(--accent-forest);
+      color: var(--accent-forest);
+      background: #EDF7F4;
+    }
+
+    .nav-badge.warn {
+      border-color: var(--accent-ochre);
+      color: #8A580B;
+      background: #FDF6E7;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ========================================================================
+       Tactile Wooden Token Buttons (All >= 44px touch targets)
+       ======================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: var(--radius-btn);
+      border: 2px solid #D0C0A3;
+      border-bottom-width: 4px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #FFF9EE;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+      margin-top: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+    }
+
+    .btn-lg {
+      min-height: 54px;
+      padding: 12px 26px;
+      font-size: 1.15rem;
+    }
+
+    .btn-primary {
+      background: var(--accent-terracotta);
+      color: #FFFDF8;
+      border-color: var(--accent-terracotta-dark);
+    }
+    .btn-primary:hover:not(:disabled) { background: #E36944; }
+
+    .btn-forest {
+      background: var(--accent-forest);
+      color: #FFFDF8;
+      border-color: var(--accent-forest-dark);
+    }
+    .btn-forest:hover:not(:disabled) { background: #367F6C; }
+
+    .btn-ochre {
+      background: var(--accent-ochre);
+      color: #2B2118;
+      border-color: var(--accent-ochre-dark);
+    }
+    .btn-ochre:hover:not(:disabled) { background: #E9AC4E; }
+
+    .btn-indigo {
+      background: var(--accent-indigo);
+      color: #FFFDF8;
+      border-color: var(--accent-indigo-dark);
+    }
+    .btn-indigo:hover:not(:disabled) { background: #486993; }
+
+    .btn-host-nav {
+      background: #2B2118;
+      color: #FFFDF8;
+      border-color: #120D09;
+    }
+    .btn-host-nav:hover:not(:disabled) { background: #3E3024; }
+
+    
+
+    /* ========================================================================
+       Main Stage Layout
+       ======================================================================== */
+    .stage-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .stage-container.mobile-view {
+      max-width: 540px;
+      padding: 14px 14px 36px;
+    }
+
+    .board-card {
+      background: var(--bg-surface);
+      border: var(--border-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    .kraft-tray {
+      background: var(--bg-kraft);
+      border: 2px solid #D0C0A3;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: inset 0 3px 8px rgba(43, 33, 24, 0.08);
+    }
+
+    /* ========================================================================
+       Lobby View
+       ======================================================================== */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mode-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 2px solid #D9CCB4;
+      border-bottom-width: 4px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .mode-card-btn.active {
+      border-color: var(--accent-forest);
+      background: #F0F8F5;
+      box-shadow: 0 4px 12px rgba(46, 111, 94, 0.14);
+    }
+
+    .mode-card-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .room-pin-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px solid #D9CCB4;
+      width: 172px;
+      height: 172px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pin-digits {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--accent-terracotta);
+      line-height: 1.1;
+    }
+
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      min-height: 52px;
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--bg-surface);
+      border: 2px solid #D9CCB4;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .player-chip.offline {
+      opacity: 0.5;
+      border-style: dashed;
+    }
+
+    /* ========================================================================
+       Gameplay Stage: Timer, Blueprint Slots & Wooden Tiles
+       ======================================================================== */
+    .round-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: var(--accent-indigo);
+      color: #FFFDF8;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .round-counter {
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .timer-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 14px;
+      background: var(--bg-kraft);
+      border: 2px solid #D0C0A3;
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .timer-display.urgent {
+      background: #FDECE8;
+      border-color: var(--accent-terracotta);
+      color: var(--accent-terracotta-dark);
+      animation: pulseUrgent 0.7s infinite alternate;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 12px;
+      border-radius: 9999px;
+      background: #E2D5BE;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      background: var(--accent-forest);
+      border-radius: 9999px;
+      transition: width 0.2s linear, background-color 0.25s ease;
+    }
+
+    .timer-bar-fill.warn { background: var(--accent-ochre); }
+    .timer-bar-fill.urgent { background: var(--accent-terracotta); }
+
+    .blueprint-section {
+      margin-bottom: 18px;
+    }
+
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .slot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .answer-slot {
+      position: relative;
+      min-width: 64px;
+      min-height: 68px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 2.5px dashed #C7B597;
+      background: rgba(255, 253, 248, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      transition: all 0.14s ease;
+    }
+
+    .answer-slot.hinted {
+      border-style: solid;
+      border-color: var(--accent-ochre);
+      background: #FEF5E4;
+      color: #8F5408;
+      box-shadow: 0 3px 0 #DFB56A;
+    }
+
+    .answer-slot.hinted::after {
+      content: '💡';
+      position: absolute;
+      top: -9px;
+      right: -7px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .answer-slot.filled {
+      border-style: solid;
+      border-color: var(--accent-forest);
+      background: #FFFDF8;
+      box-shadow: 0 4px 0 #2E6F5E;
+      cursor: pointer;
+    }
+
+    .answer-slot.ghost-hint {
+      border-style: solid;
+      border-color: var(--accent-ochre);
+      background: #FDF6E8;
+      color: rgba(143, 84, 8, 0.48);
+    }
+
+    .slot-index {
+      position: absolute;
+      bottom: 3px;
+      right: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #A2917B;
+      pointer-events: none;
+    }
+
+    .tile-rack {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 4px;
+    }
+
+    .wood-tile {
+      position: relative;
+      min-width: 72px;
+      min-height: 76px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 2px solid #C8B493;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F4E8D1 100%);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 #BCA582, 0 9px 16px rgba(43, 33, 24, 0.14);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+    }
+
+    .wood-tile:hover:not(:disabled) {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8EEDC 100%);
+    }
+
+    .wood-tile:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #BCA582, 0 3px 6px rgba(43, 33, 24, 0.12);
+    }
+
+    .wood-tile.used {
+      opacity: 0.24;
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #BCA582;
+      pointer-events: none;
+    }
+
+    .wood-tile.projector-tile {
+      cursor: default;
+      min-width: 86px;
+      min-height: 90px;
+      font-size: 2.85rem;
+    }
+
+    .mobile-view .answer-slot {
+      min-width: 48px;
+      min-height: 52px;
+      font-size: 1.55rem;
+      padding: 4px 6px;
+    }
+
+    .mobile-view .wood-tile {
+      min-width: 56px;
+      min-height: 58px;
+      font-size: 1.7rem;
+      padding: 6px 10px;
+      box-shadow: 0 5px 0 #BCA582, 0 6px 12px rgba(43, 33, 24, 0.14);
+    }
+
+    .mobile-view .tile-rack,
+    .mobile-view .slot-grid {
+      gap: 8px;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeX 0.36s ease;
+    }
+
+    .live-feed {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .solve-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #E9F6F1;
+      border: 2px solid var(--accent-forest);
+      color: var(--accent-forest-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .team-award-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .team-score-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 14px 12px;
+      min-height: 78px;
+    }
+
+    .reveal-answer-box {
+      text-align: center;
+      padding: 22px;
+      border-radius: 18px;
+      background: #EDF7F4;
+      border: 2.5px solid var(--accent-forest);
+      margin-bottom: 18px;
+    }
+
+    .reveal-answer-text {
+      font-size: clamp(1.9rem, 4.2vw, 3.2rem);
+      font-weight: 900;
+      color: var(--accent-forest-dark);
+      letter-spacing: 0.08em;
+      margin: 6px 0;
+    }
+
+    .reveal-note {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+      align-items: end;
+    }
+
+    .podium-card {
+      background: var(--bg-surface);
+      border: 2px solid #D9CCB4;
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .podium-card.rank-1 {
+      border-color: var(--accent-ochre);
+      background: #FFF9EC;
+      padding-top: 26px;
+      box-shadow: 0 10px 24px rgba(224, 159, 62, 0.22);
+    }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .rank-table th, .rank-table td {
+      padding: 10px 12px;
+      border-bottom: 1.5px solid #E5DAC6;
+      text-align: left;
+    }
+
+    .rank-table th {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .floating-popup {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: var(--z-overlay);
+      background: var(--accent-forest);
+      color: #FFFDF8;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(30, 77, 64, 0.28);
+      pointer-events: none;
+      animation: floatUpFade 1.8s ease forwards;
+    }
+
+    .floating-popup.error {
+      background: var(--accent-terracotta);
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.92); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+      80% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -24px) scale(0.96); }
+    }
+
+    /* ========================================================================
+       Native <dialog> Modals (Baseline Widely Available)
+       ======================================================================== */
+    dialog.tabletop-dialog {
+      z-index: var(--z-modal);
+      width: min(740px, calc(100vw - 24px));
+      max-height: calc(100vh - 36px);
+      padding: 0;
+      border: 2.5px solid #C8B493;
+      border-radius: 22px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 22px 48px rgba(43, 33, 24, 0.28);
+      overflow: hidden;
+    }
+
+    dialog.tabletop-dialog::backdrop {
+      background: rgba(43, 33, 24, 0.56);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--bg-navbar);
+      border-bottom: 2px solid #D9CCB4;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .dialog-body {
+      padding: 20px;
+      overflow-y: auto;
+      max-height: calc(100vh - 120px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .input-ctrl, .textarea-ctrl {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #D0C0A3;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      min-height: 44px;
+    }
+
+    .textarea-ctrl {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .category-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .check-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-kraft);
+      border: 2px solid #D0C0A3;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-pill input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-forest);
+    }
+
+    .avatar-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .avatar-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 2px solid #D0C0A3;
+      background: var(--bg-surface);
+      font-size: 1.55rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-btn.selected {
+      border-color: var(--accent-terracotta);
+      background: #FDECE8;
+      transform: scale(1.06);
+    }
+
+    .dropzone {
+      border: 2px dashed #BCA582;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      background: #FAF4E8;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent-forest);
+      background: #EAF6F2;
+      color: var(--accent-forest-dark);
+    }
+
+    .notice-banner {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #FDF5E4;
+      border: 2px solid var(--accent-ochre);
+      color: #6B4208;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 840px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+      .mode-switcher { grid-template-columns: 1fr; }
+      .podium-grid { grid-template-columns: 1fr; }
+      .wood-tile.projector-tile { min-width: 60px; min-height: 64px; font-size: 1.9rem; }
+      .answer-slot { min-width: 50px; min-height: 54px; font-size: 1.6rem; }
+      .pin-digits { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       Standard Top Navigation Bar (Cross-Fellowship Neutral)
+       ====================================================================== -->
+  <header class="top-navbar">
+    <div class="nav-brand">
+      <span>🀄 翻方言</span>
+      <span id="nav-mode-badge" class="nav-badge">多人手機搶答</span>
+      <span id="nav-conn-badge" class="nav-badge hidden">連線中...</span>
+    </div>
+    <nav class="nav-actions" aria-label="遊戲功能列">
+      <button id="btn-nav-qr" class="btn btn-sm" type="button">📱 QR Code</button>
+      <button id="btn-nav-rules" class="btn btn-sm" type="button">📖 規則</button>
+      <button id="btn-nav-settings" class="btn btn-sm" type="button">⚙️ 設定/題庫</button>
+      <button id="btn-nav-host" class="btn btn-sm btn-host-nav" type="button">🛠️ 主持後台</button>
+      
+      <button id="btn-nav-restart" class="btn btn-sm" type="button">🔄 重開</button>
+    </nav>
+  </header>
+
+  <main id="app-stage" class="stage-container"></main>
+
+  <!-- ======================================================================
+       Native <dialog> Modals (QR Code / Rules / Settings & Bank / Host Control)
+       ====================================================================== -->
+  <dialog id="modal-qr" class="tabletop-dialog" aria-labelledby="modal-qr-title">
+    <div class="dialog-header">
+      <h2 id="modal-qr-title" class="dialog-title">📱 掃碼加入房間</h2>
+      <button class="btn btn-sm" type="button" data-close-dialog="modal-qr">✕ 關閉</button>
+    </div>
+    <div class="dialog-body" style="text-align:center;">
+      <div id="modal-qr-svg" style="width:min(300px, 72vw);height:min(300px, 72vw);margin:0 auto 14px;background:#fff;padding:14px;border-radius:18px;border:2px solid #D9CCB4;"></div>
+      <div id="modal-qr-pin" class="pin-digits tabular-nums" style="margin-bottom:8px;">----</div>
+      <p id="modal-qr-url" style="word-break:break-all;color:var(--text-muted);font-size:0.9rem;margin:0 0 14px;"></p>
+      <button id="btn-copy-room-url" class="btn btn-forest" type="button">📋 複製加入連結</button>
+    </div>
+  </dialog>
+
+  <dialog id="modal-rules" class="tabletop-dialog" aria-labelledby="modal-rules-title">
+    <div class="dialog-header">
+      <h2 id="modal-rules-title" class="dialog-title">📖 遊戲規則</h2>
+      <button class="btn btn-sm" type="button" data-close-dialog="modal-rules">✕ 關閉</button>
+    </div>
+    <div class="dialog-body">
+      <h3 style="margin-top:0;">🎯 玩法簡介</h3>
+      <p>大螢幕會展示一句<strong>字序被打亂</strong>的句子（例如「好很天今的氣天」），團友要鬥快將所有字塊還原成原句（「今天的天氣很好」）。</p>
+      <h3>📡 模式一：多人手機搶答（Mode C）</h3>
+      <ul>
+        <li>主持開房後，全場 2–30+ 位團友用手機掃描 QR Code 或輸入 4 位房號即可加入，免下載 App。</li>
+        <li>開題後，手機點擊木質字塊排好順序並按「<strong>✅ 提交答案</strong>」；伺服器會以毫秒精準驗證提交次序。</li>
+        <li><strong>計分方式</strong>：基本分 100 分 ＋ 速度加分（最多 +100 分）＋ 全場首殺加分（+50 分）；連續答中觸發 <strong>Combo 倍率</strong>（2 連勝 x1.2、4 連勝 x1.5、6 連勝以上 x2.0）。</li>
+      </ul>
+      <h3>🖥️ 模式二：純投影單螢幕主持（Mode A）</h3>
+      <ul>
+        <li>無需手機連線，直接由大螢幕展示亂序木塊，適合現場分組舉手搶答或長者組使用。</li>
+        <li>團友舉手講出原句後，由主持直接點擊對應組別按鈕判分。</li>
+      </ul>
+      <h3>💡 漸進防卡關提示</h3>
+      <p>每過指定秒數（預設 12 秒），系統會自動鎖定並亮起提示字位（先揭曉首字、再揭曉尾字，之後揭曉中間關鍵字），避免全場卡死。</p>
+      <h3>⌨️ 主持快捷鍵（支援無線簡報筆）</h3>
+      <p><code>Space</code> 暫停／繼續計時　｜　<code>→</code> 下一題／開始　｜　<code>H</code> 立即給提示　｜　<code>Esc</code> 關閉視窗</p>
+    </div>
+  </dialog>
+
+  <dialog id="modal-settings" class="tabletop-dialog" aria-labelledby="modal-settings-title">
+    <div class="dialog-header">
+      <h2 id="modal-settings-title" class="dialog-title">⚙️ 設定與題庫管理</h2>
+      <button class="btn btn-sm" type="button" data-close-dialog="modal-settings">✕ 關閉</button>
+    </div>
+    <div class="dialog-body">
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="cfg-rounds">每局題數（1–30 題）</label>
+          <input id="cfg-rounds" class="input-ctrl tabular-nums" type="number" min="1" max="30" value="10" />
+        </div>
+        <div>
+          <label class="field-label" for="cfg-time">每題限時（15–120 秒）</label>
+          <input id="cfg-time" class="input-ctrl tabular-nums" type="number" min="15" max="120" value="45" />
+        </div>
+        <div>
+          <label class="field-label" for="cfg-hint">自動提示間隔（0=關閉，5–30 秒）</label>
+          <input id="cfg-hint" class="input-ctrl tabular-nums" type="number" min="0" max="30" value="12" />
+        </div>
+        <div>
+          <label class="field-label" for="cfg-sfx">木塊音效</label>
+          <select id="cfg-sfx" class="input-ctrl">
+            <option value="on">🔊 開啟音效</option>
+            <option value="off">🔇 靜音</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field-label">📚 啟用題庫分類（同一局內絕不重複出題）</label>
+      <div id="cfg-categories" class="category-checks"></div>
+
+      <div id="cfg-modea-teams-wrap" style="margin-bottom:16px;">
+        <label class="field-label" for="cfg-teams-input">👥 Mode A 單螢幕組別名稱（以逗號分隔，2–6 組）</label>
+        <input id="cfg-teams-input" class="input-ctrl" type="text" value="A 組, B 組, C 組, D 組" />
+      </div>
+
+      <div class="kraft-tray" style="margin-bottom:16px;">
+        <label class="field-label" for="custom-paste-input">✨ 即場貼上自訂句子（每行一題，可用 <code>|</code> 加出處或備註，自動洗牌）</label>
+        <textarea id="custom-paste-input" class="textarea-ctrl" placeholder="例如：&#10;你們要彼此相愛 | 約翰福音 13:34&#10;今晚團契食邊間好 | 宵夜難題"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+          <button id="btn-add-custom" class="btn btn-forest btn-sm" type="button">➕ 加入自訂題庫並預覽洗牌</button>
+          <button id="btn-clear-custom" class="btn btn-sm" type="button">🗑️ 清空自訂題目</button>
+        </div>
+        <div id="custom-preview-box" style="margin-top:10px;font-size:0.9rem;"></div>
+      </div>
+
+      <div class="kraft-tray">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <strong>📦 JSON 題庫匯入／匯出</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-export-json" class="btn btn-sm" type="button">⬇️ 匯出 JSON</button>
+            <label class="btn btn-sm" style="margin:0;">
+              ⬆️ 匯入 JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div id="json-dropzone" class="dropzone">可將 <code>.json</code> 題庫檔直接拖放到此處匯入</div>
+        <div id="json-import-status" style="margin-top:8px;font-size:0.88rem;font-weight:700;"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button id="btn-save-settings" class="btn btn-primary" type="button">💾 儲存設定</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-host" class="tabletop-dialog" aria-labelledby="modal-host-title">
+    <div class="dialog-header">
+      <h2 id="modal-host-title" class="dialog-title">🛠️ 主持後台控制室</h2>
+      <button class="btn btn-sm" type="button" data-close-dialog="modal-host">✕ 關閉</button>
+    </div>
+    <div class="dialog-body">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <button id="host-btn-pause" class="btn btn-ochre btn-sm" type="button">⏸️ 暫停／繼續計時</button>
+        <button id="host-btn-hint" class="btn btn-indigo btn-sm" type="button">💡 立即給一個提示</button>
+        <button id="host-btn-reveal" class="btn btn-forest btn-sm" type="button">👀 立即揭曉答案</button>
+        <button id="host-btn-skip" class="btn btn-sm" type="button">⏭️ 跳過此題</button>
+        <button id="host-btn-settle" class="btn btn-primary btn-sm" type="button">🏁 提早結算頒獎</button>
+      </div>
+      <h3 style="margin:0 0 10px;">📊 即時分數微調</h3>
+      <div id="host-score-list"></div>
+    </div>
+  </dialog>
+
+  
+
+  <!-- ======================================================================
+       Game Engine Script
+       ====================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. Config-First Mini-GDD Contract (Centralized GAME_CONFIG + FSM)
+    // ========================================================================
+    const GAME_CONFIG = Object.freeze({
+      SLUG: 'scramble-phrase',
+      DEPLOY_URL: 'https://scramble-phrase.ymtwill.workers.dev/',
+      DEFAULT_ROUNDS: 10,
+      MIN_ROUNDS: 1,
+      MAX_ROUNDS: 30,
+      DEFAULT_TIME_LIMIT_SEC: 45,
+      MIN_TIME_LIMIT_SEC: 15,
+      MAX_TIME_LIMIT_SEC: 120,
+      DEFAULT_HINT_INTERVAL_SEC: 12,
+      MIN_HINT_INTERVAL_SEC: 0,
+      MAX_HINT_INTERVAL_SEC: 30,
+      BASE_SCORE: 100,
+      SPEED_BONUS_MAX: 100,
+      FIRST_SOLVER_BONUS: 50,
+      COMBO_TIERS: Object.freeze([
+        Object.freeze({ minStreak: 6, mult: 2.0 }),
+        Object.freeze({ minStreak: 4, mult: 1.5 }),
+        Object.freeze({ minStreak: 2, mult: 1.2 }),
+      ]),
+      WRONG_COOLDOWN_MS: 1200,
+      MAX_HINT_RATIO: 0.65,
+      PING_INTERVAL_MS: 20000,
+      INTRO_DURATION_MS: 2200,
+      DEFAULT_TEAMS: ['A 組', 'B 組', 'C 組', 'D 組'],
+      AVATARS: ['🦊', '🐻', '🐰', '🐱', '🐶', '🦉', '🐼', '🐨', '🐸', '🦁'],
+    });
+
+    const PHASES = Object.freeze({
+      LOBBY: 'LOBBY',
+      ROUND_INTRO: 'ROUND_INTRO',
+      PLAYING: 'PLAYING',
+      ROUND_REVEAL: 'ROUND_REVEAL',
+      SETTLEMENT: 'SETTLEMENT',
+    });
+
+    const CATEGORY_META = Object.freeze({
+      bible: { id: 'bible', label: '📖 聖經金句' },
+      cantonese: { id: 'cantonese', label: '🗣️ 廣東話俗語' },
+      songs: { id: 'songs', label: '🎵 經典詩歌／金曲' },
+      funny: { id: 'funny', label: '😂 搞笑／繞口令' },
+      custom: { id: 'custom', label: '✨ 自訂題目' },
+    });
+
+    // ========================================================================
+    // 2. Built-in Hong Kong Church Fellowship Question Bank (85 Verified Prompts)
+    // ========================================================================
+    const DEFAULT_QUESTION_BANK = [
+      // --- 聖經金句 (25) ---
+      { id: 'b01', category: 'bible', text: '靠著那加給我力量的凡事都能做', note: '腓立比書 4:13' },
+      { id: 'b02', category: 'bible', text: '耶和華是我的牧者我必不致缺乏', note: '詩篇 23:1' },
+      { id: 'b03', category: 'bible', text: '喜樂的心乃是良藥', note: '箴言 17:22' },
+      { id: 'b04', category: 'bible', text: '愛是恆久忍耐又有恩慈', note: '哥林多前書 13:4' },
+      { id: 'b05', category: 'bible', text: '你們要休息要知道我是神', note: '詩篇 46:10' },
+      { id: 'b06', category: 'bible', text: '應當一無掛慮凡事藉著禱告', note: '腓立比書 4:6' },
+      { id: 'b07', category: 'bible', text: '神愛世人甚至將獨生子賜給他們', note: '約翰福音 3:16' },
+      { id: 'b08', category: 'bible', text: '敬畏耶和華是智慧的開端', note: '箴言 9:10' },
+      { id: 'b09', category: 'bible', text: '你的話是我腳前的燈路上的光', note: '詩篇 119:105' },
+      { id: 'b10', category: 'bible', text: '要常常喜樂不住的禱告凡事謝恩', note: '帖撒羅尼迦前書 5:16-18' },
+      { id: 'b11', category: 'bible', text: '我就是道路真理生命', note: '約翰福音 14:6' },
+      { id: 'b12', category: 'bible', text: '萬事都互相效力叫愛神的人得益處', note: '羅馬書 8:28' },
+      { id: 'b13', category: 'bible', text: '你要專心仰賴耶和華', note: '箴言 3:5' },
+      { id: 'b14', category: 'bible', text: '施比受更為有福', note: '使徒行傳 20:35' },
+      { id: 'b15', category: 'bible', text: '你們要彼此相愛像我愛你們一樣', note: '約翰福音 15:12' },
+      { id: 'b16', category: 'bible', text: '我的恩典夠你用的', note: '哥林多後書 12:9' },
+      { id: 'b17', category: 'bible', text: '不要為明天憂慮', note: '馬太福音 6:34' },
+      { id: 'b18', category: 'bible', text: '信就是所望之事的實底', note: '希伯來書 11:1' },
+      { id: 'b19', category: 'bible', text: '神是我們的避難所是我們的力量', note: '詩篇 46:1' },
+      { id: 'b20', category: 'bible', text: '你們祈求就給你們尋找就尋見', note: '馬太福音 7:7' },
+      { id: 'b21', category: 'bible', text: '在人這是不能的在神凡事都能', note: '馬太福音 19:26' },
+      { id: 'b22', category: 'bible', text: '凡勞苦擔重擔的人可以到我這裡來', note: '馬太福音 11:28' },
+      { id: 'b23', category: 'bible', text: '起初神創造天地', note: '創世記 1:1' },
+      { id: 'b24', category: 'bible', text: '我留下平安給你們', note: '約翰福音 14:27' },
+      { id: 'b25', category: 'bible', text: '行公義好憐憫存謙卑的心', note: '彌迦書 6:8' },
+
+      // --- 廣東話俗語／日常口語 (25) ---
+      { id: 'c01', category: 'cantonese', text: '今日唔知聽日事', note: '世事難料，珍惜當下' },
+      { id: 'c02', category: 'cantonese', text: '執輸行頭慘過敗家', note: '形容港人最怕蝕底走寶' },
+      { id: 'c03', category: 'cantonese', text: '船到橋頭自然直', note: '到時候自然會有辦法解決' },
+      { id: 'c04', category: 'cantonese', text: '唔怕生壞命最怕改壞名', note: '名字好重要' },
+      { id: 'c05', category: 'cantonese', text: '食得鹹魚抵得渴', note: '自己揀嘅路要承擔後果' },
+      { id: 'c06', category: 'cantonese', text: '隔離飯香啲', note: '總覺得人哋嗰份好啲' },
+      { id: 'c07', category: 'cantonese', text: '鬼拍後尾枕', note: '唔覺意自爆講咗真話' },
+      { id: 'c08', category: 'cantonese', text: '針無兩頭利', note: '凡事有得必有失' },
+      { id: 'c09', category: 'cantonese', text: '有早知無乞兒', note: '世上無後悔藥' },
+      { id: 'c10', category: 'cantonese', text: '唔見棺材唔流眼淚', note: '未到最後關頭都唔肯醒覺' },
+      { id: 'c11', category: 'cantonese', text: '講就天下無敵做就有心無力', note: '得把口唔見行動' },
+      { id: 'c12', category: 'cantonese', text: '濕水棉花無得彈', note: '無懈可擊，讚無可讚' },
+      { id: 'c13', category: 'cantonese', text: '賣花讚花香', note: '自己讚自己嘅嘢好' },
+      { id: 'c14', category: 'cantonese', text: '偷雞唔到蝕把米', note: '想佔便宜反蝕本' },
+      { id: 'c15', category: 'cantonese', text: '臨急抱佛腳', note: '平時唔準備到尾先趕工' },
+      { id: 'c16', category: 'cantonese', text: '雞蛋裡挑骨頭', note: '專登搵碴挑剔' },
+      { id: 'c17', category: 'cantonese', text: '慢慢嚟唔使急', note: '最緊要快（講笑，真係慢慢嚟）' },
+      { id: 'c18', category: 'cantonese', text: '好心著雷劈', note: '一番好意反而被誤會' },
+      { id: 'c19', category: 'cantonese', text: '條條大路通羅馬', note: '達成目標唔止一條路' },
+      { id: 'c20', category: 'cantonese', text: '日防夜防家賊難防', note: '最估唔到係身邊人' },
+      { id: 'c21', category: 'cantonese', text: '一竹篙打一船人', note: '以偏概全' },
+      { id: 'c22', category: 'cantonese', text: '大石砸死蟹', note: '焗住無得反抗' },
+      { id: 'c23', category: 'cantonese', text: '牛唔飲水唔撳得牛頭低', note: '勉強無幸福' },
+      { id: 'c24', category: 'cantonese', text: '手停口停', note: '唔開工就無飯食' },
+      { id: 'c25', category: 'cantonese', text: '得閒飲茶', note: '香港人最經典客套告別語' },
+
+      // --- 經典詩歌／粵語金曲名句 (20) ---
+      { id: 's01', category: 'songs', text: '奇異恩典何等甘甜', note: '《奇異恩典》' },
+      { id: 's02', category: 'songs', text: '主你是我力量', note: '《主你是我力量》' },
+      { id: 's03', category: 'songs', text: '我們愛因神先愛我們', note: '《我們愛》' },
+      { id: 's04', category: 'songs', text: '祢是我的避難所', note: '《祢是我的避難所》' },
+      { id: 's05', category: 'songs', text: '恩典太美麗無甚麼可取替', note: '《恩典太美麗》' },
+      { id: 's06', category: 'songs', text: '如鹿切慕溪水', note: '《如鹿切慕溪水》' },
+      { id: 's07', category: 'songs', text: '耶穌恩友何等慈愛', note: '《耶穌恩友》' },
+      { id: 's08', category: 'songs', text: '雲上太陽它總不改變', note: '《雲上太陽》' },
+      { id: 's09', category: 'songs', text: '賜我一顆敬畏祢的心', note: '《賜我一顆敬畏祢的心》' },
+      { id: 's10', category: 'songs', text: '願平安歸與你們', note: '《願平安歸與你》' },
+      { id: 's11', category: 'songs', text: '原諒我這一生不羈放縱愛自由', note: '《海闊天空》' },
+      { id: 's12', category: 'songs', text: '人生於世上有幾個知己', note: '《友誼之光》' },
+      { id: 's13', category: 'songs', text: '風雨中抱緊自由', note: '《光輝歲月》' },
+      { id: 's14', category: 'songs', text: '獅子山下且共濟', note: '《獅子山下》' },
+      { id: 's15', category: 'songs', text: '命運就算顛沛流離', note: '《紅日》' },
+      { id: 's16', category: 'songs', text: '分分鐘需要你', note: '《分分鐘需要你》' },
+      { id: 's17', category: 'songs', text: '祝福你快樂一生', note: '《祝福你》' },
+      { id: 's18', category: 'songs', text: '明天會更好', note: '《明天會更好》' },
+      { id: 's19', category: 'songs', text: '謝謝祢愛我', note: '《謝謝祢愛我》' },
+      { id: 's20', category: 'songs', text: '陪著你走一生一世也不分', note: '《陪著你走》' },
+
+      // --- 搞笑無厘頭／繞口令 (15) ---
+      { id: 'f01', category: 'funny', text: '今天的天氣很好', note: '經典《翻方言》示範題' },
+      { id: 'f02', category: 'funny', text: '掘金掘桔掘雞骨', note: '廣東話經典繞口令' },
+      { id: 'f03', category: 'funny', text: '入實驗室撳緊急掣', note: '廣東話終極繞口令' },
+      { id: 'f04', category: 'funny', text: '床腳撞牆角牆角撞床腳', note: '廣東話繞口令' },
+      { id: 'f05', category: 'funny', text: '郵差叔叔送信純熟迅速送出', note: '廣東話繞口令' },
+      { id: 'f06', category: 'funny', text: '老闆唔該凍檸茶少甜走冰', note: '茶餐廳必備技能' },
+      { id: 'f07', category: 'funny', text: '星期一最唔想返工返學', note: '全港市民共同心聲' },
+      { id: 'f08', category: 'funny', text: '減肥永遠係聽日嘅事', note: '團契飯局真理' },
+      { id: 'f09', category: 'funny', text: '每次講完唔食宵夜就肚餓', note: '深夜魔咒' },
+      { id: 'f10', category: 'funny', text: '手機得返一格電最心慌', note: '現代人最大恐懼' },
+      { id: 'f11', category: 'funny', text: '出門口先發現無帶鎖匙', note: '崩潰一瞬間' },
+      { id: 'f12', category: 'funny', text: '講好準時結果全部遲到', note: '約人日常現象' },
+      { id: 'f13', category: 'funny', text: '唔好問我今晚食乜好', note: '世紀最大難題' },
+      { id: 'f14', category: 'funny', text: '冷氣太凍又要冚被訓', note: '香港夏天日常' },
+      { id: 'f15', category: 'funny', text: '呢題其實真係好簡單', note: '主持惡搞暖場題' },
+    ];
+
+    // ========================================================================
+    // 3. Safe Storage (try/catch + In-Memory Fallback for Safari Private Mode)
+    // ========================================================================
+    const safeStorage = (() => {
+      const mem = new Map();
+      return {
+        get(key, fallback = null) {
+          try {
+            const v = window.localStorage.getItem(key);
+            return v !== null ? v : (mem.has(key) ? mem.get(key) : fallback);
+          } catch {
+            return mem.has(key) ? mem.get(key) : fallback;
+          }
+        },
+        set(key, val) {
+          mem.set(key, String(val));
+          try {
+            window.localStorage.setItem(key, String(val));
+          } catch {
+            // Quota exceeded or private browsing — silently keep in-memory fallback
+          }
+        },
+        remove(key) {
+          mem.delete(key);
+          try {
+            window.localStorage.removeItem(key);
+          } catch {}
+        },
+      };
+    })();
+
+    // ========================================================================
+    // 4. Web Audio API Synthesized Woodblock & Chime SFX
+    // ========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch {
+          return null;
+        }
+      }
+
+      function tone(freq, duration, type = 'triangle', gainPeak = 0.22, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.exponentialRampToValueAtTime(gainPeak, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      }
+
+      return {
+        setEnabled(flag) { enabled = Boolean(flag); },
+        isEnabled() { return enabled; },
+        woodTap() { tone(680, 0.075, 'triangle', 0.24); tone(1020, 0.04, 'sine', 0.12); },
+        woodReturn() { tone(440, 0.07, 'triangle', 0.18); },
+        hintChime() { tone(587.33, 0.18, 'sine', 0.18, 0); tone(880, 0.28, 'sine', 0.2, 0.09); },
+        tick() { tone(820, 0.045, 'square', 0.07); },
+        correct() {
+          tone(523.25, 0.16, 'triangle', 0.22, 0);
+          tone(659.25, 0.16, 'triangle', 0.22, 0.08);
+          tone(783.99, 0.22, 'triangle', 0.24, 0.16);
+          tone(1046.5, 0.34, 'sine', 0.22, 0.24);
+        },
+        wrong() {
+          tone(210, 0.16, 'sawtooth', 0.14, 0);
+          tone(165, 0.22, 'sawtooth', 0.14, 0.1);
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+            tone(f, 0.28, 'triangle', 0.2, idx * 0.09);
+          });
+        },
+      };
+    })();
+
+    // ========================================================================
+    // 5. Screen Wake Lock (Prevent Projector / Mobile Sleep)
+    // ========================================================================
+    const WakeLockManager = (() => {
+      let sentinel = null;
+      let wanted = false;
+
+      async function acquire() {
+        if (!wanted || !('wakeLock' in navigator)) return;
+        try {
+          if (sentinel) return;
+          sentinel = await navigator.wakeLock.request('screen');
+          sentinel.addEventListener('release', () => { sentinel = null; });
+        } catch {
+          // Graceful degradation when battery saver or browser denies wake lock
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && wanted) acquire();
+      });
+
+      return {
+        enable() { wanted = true; acquire(); },
+        disable() {
+          wanted = false;
+          if (sentinel) {
+            const s = sentinel;
+            sentinel = null;
+            Promise.resolve(s.release()).catch(() => {});
+          }
+        },
+      };
+    })();
+
+    // ========================================================================
+    // 6. Pure-JS Offline QR Code SVG Generator (Versions 1-6, ECC-L, Byte Mode)
+    // ========================================================================
+    const QRGenerator = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 256) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const factor = res[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      const VERSIONS = [
+        null,
+        { size: 21, dataBytes: 19, ecPerBlock: 7, blocks: 1, align: [] },
+        { size: 25, dataBytes: 34, ecPerBlock: 10, blocks: 1, align: [6, 18] },
+        { size: 29, dataBytes: 55, ecPerBlock: 15, blocks: 1, align: [6, 22] },
+        { size: 33, dataBytes: 80, ecPerBlock: 20, blocks: 1, align: [6, 26] },
+        { size: 37, dataBytes: 108, ecPerBlock: 26, blocks: 1, align: [6, 30] },
+        { size: 41, dataBytes: 136, ecPerBlock: 18, blocks: 2, align: [6, 34] },
+      ];
+
+      function buildMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        while (ver <= 6 && bytes.length + 2 > VERSIONS[ver].dataBytes) ver++;
+        if (ver > 6) throw new Error('URL too long for QR v6');
+        const spec = VERSIONS[ver];
+
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        const maxBits = spec.dataBytes * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        let padToggle = 0;
+        while (bits.length < maxBits) {
+          pushBits(padToggle % 2 === 0 ? 0xEC : 0x11, 8);
+          padToggle++;
+        }
+
+        const dataCW = new Uint8Array(spec.dataBytes);
+        for (let i = 0; i < spec.dataBytes; i++) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+          dataCW[i] = v;
+        }
+
+        const blockLen = Math.floor(spec.dataBytes / spec.blocks);
+        const dataBlocks = [];
+        const ecBlocks = [];
+        for (let b = 0; b < spec.blocks; b++) {
+          const slice = dataCW.slice(b * blockLen, (b + 1) * blockLen);
+          dataBlocks.push(slice);
+          ecBlocks.push(rsEncode(slice, spec.ecPerBlock));
+        }
+
+        const finalCW = [];
+        for (let i = 0; i < blockLen; i++) {
+          for (let b = 0; b < spec.blocks; b++) finalCW.push(dataBlocks[b][i]);
+        }
+        for (let i = 0; i < spec.ecPerBlock; i++) {
+          for (let b = 0; b < spec.blocks; b++) finalCW.push(ecBlocks[b][i]);
+        }
+
+        const N = spec.size;
+        const grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+        const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+
+        const setMod = (r, c, val, fn = true) => {
+          if (r < 0 || r >= N || c < 0 || c >= N) return;
+          grid[r][c] = val ? 1 : 0;
+          if (fn) isFunc[r][c] = 1;
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= N || c < 0 || c >= N) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const isDark = inOuter && (
+                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+              );
+              setMod(r, c, isDark, true);
+            }
+          }
+        };
+
+        drawFinder(0, 0);
+        drawFinder(0, N - 7);
+        drawFinder(N - 7, 0);
+
+        for (const r0 of spec.align) {
+          for (const c0 of spec.align) {
+            if (isFunc[r0][c0]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dist = Math.max(Math.abs(dr), Math.abs(dc));
+                setMod(r0 + dr, c0 + dc, dist !== 1, true);
+              }
+            }
+          }
+        }
+
+        for (let i = 8; i < N - 8; i++) {
+          if (!isFunc[6][i]) setMod(6, i, i % 2 === 0, true);
+          if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0, true);
+        }
+
+        setMod(N - 8, 8, 1, true);
+        for (let i = 0; i <= 8; i++) {
+          if (!isFunc[8][i]) isFunc[8][i] = 1;
+          if (!isFunc[i][8]) isFunc[i][8] = 1;
+        }
+        for (let i = N - 8; i < N; i++) {
+          if (!isFunc[8][i]) isFunc[8][i] = 1;
+          if (!isFunc[i][8]) isFunc[i][8] = 1;
+        }
+
+        const allBits = [];
+        for (const cw of finalCW) {
+          for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+        }
+        let bitIdx = 0;
+        let up = true;
+        for (let col = N - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < N; step++) {
+            const row = up ? N - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (isFunc[row][c]) continue;
+              const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              const masked = ((row + c) % 2 === 0) ? (bit ^ 1) : bit;
+              grid[row][c] = masked;
+            }
+          }
+          up = !up;
+        }
+
+        const fmt = 0x77C4;
+        for (let i = 0; i < 6; i++) setMod(8, i, (fmt >> (14 - i)) & 1, true);
+        setMod(8, 7, (fmt >> 8) & 1, true);
+        setMod(8, 8, (fmt >> 7) & 1, true);
+        setMod(7, 8, (fmt >> 6) & 1, true);
+        for (let i = 0; i < 6; i++) setMod(5 - i, 8, (fmt >> (5 - i)) & 1, true);
+
+        for (let i = 0; i < 7; i++) setMod(N - 1 - i, 8, (fmt >> (14 - i)) & 1, true);
+        for (let i = 0; i < 8; i++) setMod(8, N - 8 + i, (fmt >> (7 - i)) & 1, true);
+
+        return grid;
+      }
+
+      function toSVG(text) {
+        try {
+          const m = buildMatrix(text);
+          const N = m.length;
+          const quiet = 3;
+          const total = N + quiet * 2;
+          let paths = '';
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (m[r][c] === 1) {
+                paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+              }
+            }
+          }
+          return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="房間加入 QR Code"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${paths}" fill="#2B2118"/></svg>`;
+        } catch {
+          return `<div style="padding:12px;color:#6E5D4F;font-size:0.85rem;">無法產生 QR Code，請直接輸入房號加入。</div>`;
+        }
+      }
+
+      return { buildMatrix, toSVG };
+    })();
+
+    // ========================================================================
+    // 7. Pure Game Helpers (Unicode-Safe & Matched with worker.js)
+    // ========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizePhrase(raw) {
+      if (typeof raw !== 'string') return '';
+      return raw
+        .trim()
+        .replace(/[\s，,。\.、！？!\?；;：:「」『』《》〈〉（）\(\)""''—\-…·]+/g, '');
+    }
+
+    function charLength(str) {
+      return Array.from(str || '').length;
+    }
+
+    function scramblePhrase(cleanText, rng = Math.random) {
+      const chars = Array.from(cleanText);
+      const n = chars.length;
+      if (n <= 1 || new Set(chars).size <= 1) {
+        return chars.map((ch, idx) => ({ id: `t${idx}`, char: ch }));
+      }
+      let best = null;
+      let bestDisplaced = -1;
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const arr = chars.slice();
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        if (arr.join('') !== cleanText) {
+          let displaced = 0;
+          for (let i = 0; i < n; i++) if (arr[i] !== chars[i]) displaced++;
+          if (displaced === n) { best = arr; break; }
+          if (displaced > bestDisplaced) { bestDisplaced = displaced; best = arr; }
+        }
+      }
+      if (!best || best.join('') === cleanText) {
+        best = chars.slice(1).concat(chars[0]);
+      }
+      return best.map((ch, idx) => ({ id: `t${idx}`, char: ch }));
+    }
+
+    function computeHintOrder(length) {
+      if (length <= 0) return [];
+      if (length === 1) return [0];
+      const order = [0, length - 1];
+      const visited = new Set(order);
+      const queue = [[0, length - 1]];
+      while (queue.length > 0 && order.length < length) {
+        const [l, r] = queue.shift();
+        if (r - l <= 1) continue;
+        const mid = Math.floor((l + r) / 2);
+        if (!visited.has(mid)) { visited.add(mid); order.push(mid); }
+        queue.push([l, mid], [mid, r]);
+      }
+      return order;
+    }
+
+    function getComboMultiplier(streak) {
+      for (const tier of GAME_CONFIG.COMBO_TIERS) {
+        if (streak >= tier.minStreak) return tier.mult;
+      }
+      return 1.0;
+    }
+
+    function generateRoomPin() {
+      const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      let pin = '';
+      for (let i = 0; i < 4; i++) {
+        pin += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      return pin;
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.createElement('div');
+      el.className = `floating-popup${isError ? ' error' : ''}`;
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => { el.remove(); }, 1850);
+    }
+
+    // ========================================================================
+    // 8. Application State
+    // ========================================================================
+    const appState = {
+      viewMode: 'host_mode_c',
+      settings: {
+        rounds: GAME_CONFIG.DEFAULT_ROUNDS,
+        timeLimitSec: GAME_CONFIG.DEFAULT_TIME_LIMIT_SEC,
+        hintIntervalSec: GAME_CONFIG.DEFAULT_HINT_INTERVAL_SEC,
+        sfx: true,
+        enabledCategories: ['bible', 'cantonese', 'songs', 'funny', 'custom'],
+        teams: [...GAME_CONFIG.DEFAULT_TEAMS],
+      },
+      customBank: [],
+
+      roomPin: '',
+      hostToken: '',
+      ws: null,
+      wsStatus: 'disconnected', // 'connected' | 'reconnecting' | 'disconnected' | 'offline_preview'
+      wsReconnectAttempt: 0,
+      wsReconnectTimer: null,
+      wsPingTimer: null,
+      remoteState: null,
+
+      playerId: '',
+      playerName: '',
+      playerAvatar: '🦊',
+      joined: false,
+      pendingJoin: false,
+      playerRoundId: null,
+      selectedTiles: [],
+      submitCooldownUntil: 0,
+      lastWrongMsg: '',
+
+      localGame: {
+        phase: PHASES.LOBBY,
+        paused: false,
+        teams: [],
+        deck: [],
+        usedIds: new Set(),
+        currentRound: 0,
+        totalRounds: GAME_CONFIG.DEFAULT_ROUNDS,
+        roundTimeLimitSec: GAME_CONFIG.DEFAULT_TIME_LIMIT_SEC,
+        currentPrompt: null,
+        cleanText: '',
+        scrambledTiles: [],
+        hintOrder: [],
+        revealedHintCount: 0,
+        roundStartMs: 0,
+        roundEndsAt: 0,
+        nextHintAt: 0,
+        pausedAt: 0,
+        pausedAccumMs: 0,
+        lastWinner: null,
+        lastEventNote: '',
+      },
+
+      uiTickTimer: null,
+      lastTickSec: -1,
+    };
+
+    // ========================================================================
+    // 9. Persistence (Independent try/catch per key)
+    // ========================================================================
+    function loadPersistedState() {
+      try {
+        const rawSettings = safeStorage.get('sp_settings_v1');
+        if (rawSettings) {
+          const parsed = JSON.parse(rawSettings);
+          if (parsed && typeof parsed === 'object') {
+            appState.settings = {
+              ...appState.settings,
+              ...parsed,
+              teams: Array.isArray(parsed.teams) && parsed.teams.length >= 2 ? parsed.teams.slice(0, 6) : [...GAME_CONFIG.DEFAULT_TEAMS],
+              enabledCategories: Array.isArray(parsed.enabledCategories) ? parsed.enabledCategories : appState.settings.enabledCategories,
+            };
+          }
+        }
+      } catch {
+        safeStorage.remove('sp_settings_v1');
+      }
+
+      try {
+        const rawCustom = safeStorage.get('sp_custom_bank_v1');
+        if (rawCustom) {
+          const parsedCustom = JSON.parse(rawCustom);
+          if (Array.isArray(parsedCustom)) appState.customBank = parsedCustom;
+        }
+      } catch {
+        safeStorage.remove('sp_custom_bank_v1');
+      }
+
+      SoundFX.setEnabled(appState.settings.sfx);
+
+      appState.hostToken = safeStorage.get('sp_host_token_v1') || generateId('host');
+      safeStorage.set('sp_host_token_v1', appState.hostToken);
+
+      appState.playerId = safeStorage.get('sp_player_id_v1') || generateId('plr');
+      safeStorage.set('sp_player_id_v1', appState.playerId);
+
+      appState.playerName = safeStorage.get('sp_player_name_v1') || '';
+      appState.playerAvatar = safeStorage.get('sp_player_avatar_v1') || '🦊';
+    }
+
+    function savePersistedState() {
+      safeStorage.set('sp_settings_v1', JSON.stringify(appState.settings));
+      safeStorage.set('sp_custom_bank_v1', JSON.stringify(appState.customBank));
+    }
+
+    function getAllPrompts() {
+      return [...DEFAULT_QUESTION_BANK, ...appState.customBank];
+    }
+
+    function getFilteredPrompts() {
+      const enabled = new Set(appState.settings.enabledCategories);
+      return getAllPrompts().filter((p) => enabled.has(p.category));
+    }
+
+    // ========================================================================
+    // 10. Mode C WebSocket Client (Terminal Close Guard + Auto-Reconnect)
+    // ========================================================================
+    function isLiveWorkerOrigin() {
+      return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    }
+
+    function getJoinUrl(pin) {
+      if (isLiveWorkerOrigin()) {
+        const u = new URL(window.location.href);
+        u.search = '';
+        u.hash = '';
+        u.searchParams.set('room', pin);
+        return u.toString();
+      }
+      return `${GAME_CONFIG.DEPLOY_URL}?room=${encodeURIComponent(pin)}`;
+    }
+
+    function disconnectWS() {
+      if (appState.wsReconnectTimer) { clearTimeout(appState.wsReconnectTimer); appState.wsReconnectTimer = null; }
+      if (appState.wsPingTimer) { clearInterval(appState.wsPingTimer); appState.wsPingTimer = null; }
+      if (appState.ws) {
+        const old = appState.ws;
+        appState.ws = null;
+        try { old.onclose = null; old.onerror = null; old.onmessage = null; old.close(); } catch {}
+      }
+      appState.wsStatus = 'disconnected';
+    }
+
+    function connectModeC(role, pin) {
+      disconnectWS();
+      const upperPin = pin.toUpperCase();
+      if (upperPin !== appState.roomPin) {
+        appState.remoteState = null;
+        appState.selectedTiles = [];
+        appState.playerRoundId = null;
+      }
+      appState.roomPin = upperPin;
+
+      if (!isLiveWorkerOrigin()) {
+        appState.wsStatus = 'offline_preview';
+        appState.pendingJoin = false;
+        updateNavBadges();
+        renderStage();
+        return;
+      }
+
+      const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const qs = new URLSearchParams({ role });
+      if (role === 'host') qs.set('token', appState.hostToken);
+      if (role === 'player') qs.set('playerId', appState.playerId);
+      const wsUrl = `${wsProto}//${window.location.host}/api/room/${encodeURIComponent(appState.roomPin)}?${qs.toString()}`;
+
+      appState.wsStatus = 'reconnecting';
+      updateNavBadges();
+
+      let ws;
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch {
+        appState.wsStatus = 'offline_preview';
+        appState.pendingJoin = false;
+        updateNavBadges();
+        renderStage();
+        return;
+      }
+
+      appState.ws = ws;
+
+      ws.onopen = () => {
+        appState.wsStatus = 'connected';
+        appState.wsReconnectAttempt = 0;
+        updateNavBadges();
+
+        if (role === 'player' && (appState.joined || appState.pendingJoin) && appState.playerName) {
+          sendWS({
+            type: 'PLAYER_JOIN',
+            playerId: appState.playerId,
+            name: appState.playerName,
+            avatar: appState.playerAvatar,
+          });
+        }
+
+        if (appState.wsPingTimer) clearInterval(appState.wsPingTimer);
+        appState.wsPingTimer = setInterval(() => {
+          if (appState.ws && appState.ws.readyState === WebSocket.OPEN) {
+            sendWS({ type: 'PING' });
+          }
+        }, GAME_CONFIG.PING_INTERVAL_MS);
+      };
+
+      ws.onmessage = (evt) => {
+        let msg;
+        try {
+          msg = JSON.parse(evt.data);
+        } catch (err) {
+          console.warn('[scramble-phrase] Malformed server message:', err);
+          return;
+        }
+        if (msg && msg.type === 'STATE_SYNC') msg._clientRecvAt = Date.now();
+        handleServerMessage(msg);
+      };
+
+      ws.onclose = (evt) => {
+        if (appState.ws !== ws) return;
+        if (appState.wsPingTimer) { clearInterval(appState.wsPingTimer); appState.wsPingTimer = null; }
+
+        // Stop reconnecting on terminal close codes (4001 Kicked, 4003 Host Occupied)
+        if (evt.code === 4001 || evt.code === 4003) {
+          appState.wsStatus = 'disconnected';
+          appState.pendingJoin = false;
+          if (evt.code === 4001) appState.joined = false;
+          updateNavBadges();
+          renderStage();
+          return;
+        }
+
+        appState.wsStatus = 'reconnecting';
+        updateNavBadges();
+
+        appState.wsReconnectAttempt += 1;
+        if (appState.wsReconnectAttempt === 5 && appState.viewMode === 'host_mode_c') {
+          showToast('連線伺服器逾時，可改用「單螢幕投影主持 (Mode A)」現場開玩！', true);
+        }
+
+        const delay = Math.min(5000, 800 * Math.pow(1.6, appState.wsReconnectAttempt - 1));
+        appState.wsReconnectTimer = setTimeout(() => {
+          if (appState.viewMode === 'host_mode_c' || appState.viewMode === 'player_mode_c') {
+            connectModeC(role, appState.roomPin);
+          }
+        }, delay);
+      };
+
+      ws.onerror = () => {
+        appState.wsStatus = 'reconnecting';
+        updateNavBadges();
+      };
+    }
+
+    function sendWS(payload) {
+      if (!appState.ws || appState.ws.readyState !== WebSocket.OPEN) {
+        showToast('未連接伺服器，請稍候或切換單螢幕模式', true);
+        return false;
+      }
+      try {
+        appState.ws.send(JSON.stringify(payload));
+        return true;
+      } catch {
+        showToast('傳送資料失敗，正在重連...', true);
+        return false;
+      }
+    }
+
+    function handleServerMessage(msg) {
+      switch (msg.type) {
+        case 'STATE_SYNC': {
+          const prevPhase = appState.remoteState?.phase;
+          const prevHints = appState.remoteState?.prompt?.revealedHints?.length || 0;
+          appState.remoteState = msg;
+
+          if (msg.me) {
+            appState.joined = true;
+            appState.pendingJoin = false;
+            appState.playerName = msg.me.name;
+            appState.playerAvatar = msg.me.avatar;
+          }
+
+          if (msg.currentRoundId !== appState.playerRoundId) {
+            appState.playerRoundId = msg.currentRoundId;
+            appState.selectedTiles = [];
+            appState.lastWrongMsg = '';
+            appState.lastTickSec = -1;
+          }
+
+          const newHints = msg.prompt?.revealedHints?.length || 0;
+          if (msg.phase === PHASES.PLAYING && newHints > prevHints) {
+            SoundFX.hintChime();
+          }
+          if (msg.phase === PHASES.SETTLEMENT && prevPhase !== PHASES.SETTLEMENT) {
+            SoundFX.victory();
+          }
+
+          if (msg.phase === PHASES.PLAYING || msg.phase === PHASES.ROUND_INTRO) {
+            WakeLockManager.enable();
+          } else if (msg.phase === PHASES.LOBBY) {
+            WakeLockManager.disable();
+          }
+
+          startUiTicker();
+          renderStage();
+          if (document.getElementById('modal-host').open) renderHostControlList();
+          break;
+        }
+
+        case 'JOIN_ACK': {
+          appState.joined = true;
+          appState.pendingJoin = false;
+          appState.playerId = msg.playerId;
+          safeStorage.set('sp_player_id_v1', msg.playerId);
+          safeStorage.set('sp_player_name_v1', msg.name);
+          safeStorage.set('sp_player_avatar_v1', msg.avatar);
+          WakeLockManager.enable();
+          showToast(`歡迎 ${msg.avatar} ${msg.name} 加入！`);
+          renderStage();
+          break;
+        }
+
+        case 'PLAYER_SOLVED': {
+          const s = msg.solve;
+          if (appState.viewMode === 'host_mode_c') {
+            SoundFX.correct();
+            showToast(`⚡ ${s.avatar} ${s.name} 第 ${s.rank} 位破譯！+${s.points} 分`);
+          }
+          break;
+        }
+
+        case 'SUBMIT_RESULT': {
+          if (msg.ok) {
+            SoundFX.correct();
+            const s = msg.solve;
+            showToast(`🎉 第 ${s.rank} 位破譯！+${s.points} 分${s.mult > 1 ? ` (🔥x${s.mult})` : ''}`);
+          } else {
+            SoundFX.wrong();
+            appState.lastWrongMsg = msg.message || '再試一次！';
+            if (msg.cooldownMs) appState.submitCooldownUntil = Date.now() + msg.cooldownMs;
+            showToast(appState.lastWrongMsg, true);
+            const tray = document.getElementById('mobile-answer-tray');
+            if (tray) {
+              tray.classList.remove('shake');
+              void tray.offsetWidth;
+              tray.classList.add('shake');
+            }
+          }
+          renderStage();
+          break;
+        }
+
+        case 'KICKED': {
+          appState.joined = false;
+          appState.pendingJoin = false;
+          showToast(msg.message || '你已被移出房間', true);
+          renderStage();
+          break;
+        }
+
+        case 'ERROR': {
+          if (msg.code === 'ROOM_FULL') {
+            appState.joined = false;
+            appState.pendingJoin = false;
+            renderStage();
+          }
+          showToast(msg.message || '操作失敗', true);
+          break;
+        }
+      }
+    }
+
+    // ========================================================================
+    // 11. Mode A Pure Projector Single-Screen Engine
+    // ========================================================================
+    function initModeATeams() {
+      appState.localGame.teams = appState.settings.teams.map((name, i) => ({
+        id: `team_${i}`,
+        name: name.trim() || `第 ${i + 1} 組`,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        solvedCount: 0,
+        totalSolveMs: 0,
+      }));
+    }
+
+    function modeAStartGame() {
+      const pool = getFilteredPrompts();
+      if (pool.length === 0) {
+        showToast('題庫無有效題目，請先喺「⚙️ 設定/題庫」揀選分類！', true);
+        return;
+      }
+      initModeATeams();
+      const deck = pool
+        .map((p) => ({ ...p, text: normalizePhrase(p.text) }))
+        .filter((p) => {
+          const chars = Array.from(p.text);
+          return chars.length >= 2 && new Set(chars).size >= 2;
+        });
+
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+
+      const g = appState.localGame;
+      g.deck = deck;
+      g.usedIds = new Set();
+      g.currentRound = 0;
+      g.totalRounds = Math.min(appState.settings.rounds, deck.length);
+      g.lastWinner = null;
+      g.lastEventNote = '';
+      WakeLockManager.enable();
+      modeANextRoundIntro();
+    }
+
+    function modeANextRoundIntro() {
+      const g = appState.localGame;
+      let prompt = null;
+      while (g.deck.length > 0) {
+        const c = g.deck.shift();
+        if (!g.usedIds.has(c.id)) {
+          g.usedIds.add(c.id);
+          prompt = c;
+          break;
+        }
+      }
+      if (!prompt || g.currentRound >= g.totalRounds) {
+        modeASettle();
+        return;
+      }
+      g.currentRound += 1;
+      g.currentPrompt = prompt;
+      g.cleanText = normalizePhrase(prompt.text);
+      g.scrambledTiles = scramblePhrase(g.cleanText);
+      g.hintOrder = computeHintOrder(charLength(g.cleanText));
+      g.revealedHintCount = 0;
+      g.paused = false;
+      g.pausedAt = 0;
+      g.pausedAccumMs = 0;
+      g.lastWinner = null;
+      g.lastEventNote = '';
+      g.phase = PHASES.ROUND_INTRO;
+      g.roundStartMs = Date.now() + GAME_CONFIG.INTRO_DURATION_MS;
+      appState.lastTickSec = -1;
+      startUiTicker();
+      renderStage();
+    }
+
+    function modeABeginPlaying() {
+      const g = appState.localGame;
+      if (g.phase !== PHASES.ROUND_INTRO) return;
+      const now = Date.now();
+      g.phase = PHASES.PLAYING;
+      g.roundTimeLimitSec = appState.settings.timeLimitSec;
+      g.roundStartMs = now;
+      g.roundEndsAt = now + g.roundTimeLimitSec * 1000;
+      g.nextHintAt = appState.settings.hintIntervalSec > 0 ? now + appState.settings.hintIntervalSec * 1000 : 0;
+      g.paused = false;
+      g.pausedAccumMs = 0;
+      startUiTicker();
+      renderStage();
+    }
+
+    function modeAGetMaxHints() {
+      const len = charLength(appState.localGame.cleanText);
+      if (len <= 2) return 0;
+      return Math.max(1, Math.min(len - 1, Math.floor(len * GAME_CONFIG.MAX_HINT_RATIO)));
+    }
+
+    function modeARevealOneHint() {
+      const g = appState.localGame;
+      if (g.phase !== PHASES.PLAYING) return false;
+      if (g.revealedHintCount < modeAGetMaxHints()) {
+        g.revealedHintCount += 1;
+        SoundFX.hintChime();
+        renderStage();
+        return true;
+      }
+      return false;
+    }
+
+    function modeAAwardTeam(teamId) {
+      const g = appState.localGame;
+      if (g.phase !== PHASES.PLAYING) return;
+      const team = g.teams.find((t) => t.id === teamId);
+      if (!team) return;
+
+      const now = g.paused ? g.pausedAt : Date.now();
+      const totalMs = g.roundTimeLimitSec * 1000;
+      const elapsedMs = Math.max(50, Math.min(totalMs, now - g.roundStartMs - g.pausedAccumMs));
+      const speedBonus = Math.round(GAME_CONFIG.SPEED_BONUS_MAX * Math.max(0, (totalMs - elapsedMs) / totalMs));
+
+      for (const t of g.teams) {
+        if (t.id === team.id) {
+          t.streak += 1;
+          if (t.streak > t.maxStreak) t.maxStreak = t.streak;
+        } else {
+          t.streak = 0;
+        }
+      }
+
+      const mult = getComboMultiplier(team.streak);
+      const points = Math.round((GAME_CONFIG.BASE_SCORE + speedBonus) * mult);
+      team.score += points;
+      team.solvedCount += 1;
+      team.totalSolveMs += elapsedMs;
+
+      g.lastWinner = { name: team.name, points, elapsedMs, streak: team.streak, mult };
+      g.lastEventNote = `🏆 ${team.name} 搶答成功！+${points} 分`;
+      g.phase = PHASES.ROUND_REVEAL;
+      g.paused = false;
+      SoundFX.correct();
+      showToast(`🏆 ${team.name} 答中！+${points} 分${mult > 1 ? ` (🔥x${mult})` : ''}`);
+      renderStage();
+    }
+
+    function modeARevealNoWinner(note = '時間到，揭曉答案！') {
+      const g = appState.localGame;
+      if (g.phase !== PHASES.PLAYING && g.phase !== PHASES.ROUND_INTRO) return;
+      for (const t of g.teams) t.streak = 0;
+      g.lastWinner = null;
+      g.lastEventNote = note;
+      g.phase = PHASES.ROUND_REVEAL;
+      g.paused = false;
+      SoundFX.wrong();
+      renderStage();
+    }
+
+    function modeASettle() {
+      const g = appState.localGame;
+      g.phase = PHASES.SETTLEMENT;
+      g.paused = false;
+      SoundFX.victory();
+      WakeLockManager.disable();
+      renderStage();
+    }
+
+    function modeAReset() {
+      const g = appState.localGame;
+      g.phase = PHASES.LOBBY;
+      g.paused = false;
+      g.currentRound = 0;
+      g.currentPrompt = null;
+      initModeATeams();
+      WakeLockManager.disable();
+      renderStage();
+    }
+
+    function modeATogglePause() {
+      const g = appState.localGame;
+      if (g.phase !== PHASES.PLAYING) return;
+      if (!g.paused) {
+        g.paused = true;
+        g.pausedAt = Date.now();
+      } else {
+        const delta = Math.max(0, Date.now() - g.pausedAt);
+        g.pausedAccumMs += delta;
+        g.roundEndsAt += delta;
+        if (g.nextHintAt > 0) g.nextHintAt += delta;
+        g.paused = false;
+        g.pausedAt = 0;
+      }
+      renderStage();
+    }
+
+    // ========================================================================
+    // 12. Unified Live Timer & Progressive Hint Ticker (Zero Leak Cleanup)
+    // ========================================================================
+    function stopUiTicker() {
+      if (appState.uiTickTimer) {
+        clearInterval(appState.uiTickTimer);
+        appState.uiTickTimer = null;
+      }
+    }
+
+    function startUiTicker() {
+      stopUiTicker();
+      appState.uiTickTimer = setInterval(() => {
+        const now = Date.now();
+
+        if (appState.viewMode === 'host_mode_a') {
+          const g = appState.localGame;
+          if (g.phase === PHASES.ROUND_INTRO && now >= g.roundStartMs) {
+            modeABeginPlaying();
+            return;
+          }
+          if (g.phase === PHASES.PLAYING && !g.paused) {
+            if (now >= g.roundEndsAt) {
+              modeARevealNoWinner('時間到！無人答中');
+              return;
+            }
+            if (appState.settings.hintIntervalSec > 0 && g.nextHintAt > 0 && now >= g.nextHintAt) {
+              if (modeARevealOneHint() && g.revealedHintCount < modeAGetMaxHints()) {
+                g.nextHintAt = now + appState.settings.hintIntervalSec * 1000;
+              } else {
+                g.nextHintAt = 0;
+              }
+            }
+            updateTimerDom(
+              Math.max(0, g.roundEndsAt - now),
+              g.roundTimeLimitSec * 1000,
+              g.nextHintAt > 0 ? Math.max(0, g.nextHintAt - now) : 0
+            );
+          }
+        } else if (appState.remoteState && appState.remoteState.phase === PHASES.PLAYING && !appState.remoteState.paused) {
+          const rs = appState.remoteState;
+          const elapsedSinceSync = Math.max(0, now - (rs._clientRecvAt || now));
+          const rem = Math.max(0, rs.remainingMs - elapsedSinceSync);
+          const nextH = rs.nextHintMs > 0 ? Math.max(0, rs.nextHintMs - elapsedSinceSync) : 0;
+          updateTimerDom(rem, rs.config.timeLimitSec * 1000, nextH);
+        }
+      }, 200);
+    }
+
+    function updateTimerDom(remainingMs, totalMs, nextHintMs) {
+      const sec = Math.ceil(remainingMs / 1000);
+      const timerEl = document.getElementById('hud-timer-text');
+      const timerBox = document.getElementById('hud-timer-box');
+      const barEl = document.getElementById('hud-timer-bar');
+      const hintEl = document.getElementById('hud-next-hint');
+
+      if (timerEl) timerEl.textContent = `${sec} 秒`;
+      if (timerBox) timerBox.classList.toggle('urgent', sec > 0 && sec <= 10);
+      if (barEl) {
+        const pct = Math.max(0, Math.min(100, (remainingMs / Math.max(1, totalMs)) * 100));
+        barEl.style.width = `${pct}%`;
+        barEl.classList.toggle('urgent', sec <= 10);
+        barEl.classList.toggle('warn', sec > 10 && sec <= 20);
+      }
+      if (hintEl) {
+        hintEl.textContent = nextHintMs > 0 ? `下次自動提示：${Math.ceil(nextHintMs / 1000)} 秒` : '已達提示上限';
+      }
+
+      if (sec > 0 && sec <= 5 && sec !== appState.lastTickSec) {
+        appState.lastTickSec = sec;
+        SoundFX.tick();
+      }
+    }
+
+    // ========================================================================
+    // 13. UI Rendering (Host Mode C, Host Mode A, Mobile Player Mode C)
+    // ========================================================================
+    function updateNavBadges() {
+      const modeBadge = document.getElementById('nav-mode-badge');
+      const connBadge = document.getElementById('nav-conn-badge');
+      const hostBtn = document.getElementById('btn-nav-host');
+      const settingsBtn = document.getElementById('btn-nav-settings');
+
+      if (appState.viewMode === 'host_mode_a') {
+        modeBadge.textContent = '單螢幕主持';
+        connBadge.className = 'nav-badge online';
+        connBadge.textContent = '🟢 本機離線可用';
+        hostBtn.classList.remove('hidden');
+        settingsBtn.classList.remove('hidden');
+      } else if (appState.viewMode === 'player_mode_c') {
+        modeBadge.textContent = `房號 ${appState.roomPin || '----'}`;
+        hostBtn.classList.add('hidden');
+        settingsBtn.classList.add('hidden');
+        connBadge.classList.remove('hidden');
+        if (appState.wsStatus === 'connected') {
+          connBadge.className = 'nav-badge online';
+          connBadge.textContent = '🟢 已連線';
+        } else if (appState.wsStatus === 'offline_preview') {
+          connBadge.className = 'nav-badge warn';
+          connBadge.textContent = '🟠 本地預覽';
+        } else if (appState.wsStatus === 'disconnected') {
+          connBadge.className = 'nav-badge warn';
+          connBadge.textContent = '🔴 已斷線';
+        } else {
+          connBadge.className = 'nav-badge warn';
+          connBadge.textContent = '🟡 連線中...';
+        }
+      } else {
+        modeBadge.textContent = '多人手機搶答';
+        hostBtn.classList.remove('hidden');
+        settingsBtn.classList.remove('hidden');
+        connBadge.classList.remove('hidden');
+        if (appState.wsStatus === 'connected') {
+          connBadge.className = 'nav-badge online';
+          connBadge.textContent = `🟢 房間 ${appState.roomPin}`;
+        } else if (appState.wsStatus === 'offline_preview') {
+          connBadge.className = 'nav-badge warn';
+          connBadge.textContent = '🟠 本地預覽';
+        } else if (appState.wsStatus === 'disconnected') {
+          connBadge.className = 'nav-badge warn';
+          connBadge.textContent = '🔴 已中斷';
+        } else {
+          connBadge.className = 'nav-badge warn';
+          connBadge.textContent = '🟡 連線中...';
+        }
+      }
+    }
+
+    function renderStage() {
+      updateNavBadges();
+      const stage = document.getElementById('app-stage');
+      stage.classList.toggle('mobile-view', appState.viewMode === 'player_mode_c');
+
+      if (appState.viewMode === 'player_mode_c') {
+        renderPlayerView(stage);
+      } else if (appState.viewMode === 'host_mode_a') {
+        renderHostModeA(stage);
+      } else {
+        renderHostModeC(stage);
+      }
+    }
+
+    function renderModeSwitcherHtml() {
+      return `
+        <div class="mode-switcher" role="tablist" aria-label="選擇遊戲模式">
+          <button type="button" class="mode-card-btn ${appState.viewMode === 'host_mode_c' ? 'active' : ''}" data-switch-mode="host_mode_c">
+            <span class="mode-card-title">📡 多人手機搶答（Mode C）</span>
+            <span class="mode-card-desc">大螢幕出題＋全場 2–30+ 人掃碼手機搶分，支援速度與連勝倍率</span>
+          </button>
+          <button type="button" class="mode-card-btn ${appState.viewMode === 'host_mode_a' ? 'active' : ''}" data-switch-mode="host_mode_a">
+            <span class="mode-card-title">🖥️ 純投影單螢幕主持（Mode A）</span>
+            <span class="mode-card-desc">無需手機連線，適合分組舉手搶答或長者組，由主持按鍵判分</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function getCategoryLabel(catId) {
+      return CATEGORY_META[catId]?.label || catId || '精選題目';
+    }
+
+    function renderHostModeC(stage) {
+      const rs = appState.remoteState;
+      const phase = rs?.phase || PHASES.LOBBY;
+
+      if (phase === PHASES.LOBBY) {
+        const players = rs?.rankings || [];
+        const joinUrl = getJoinUrl(appState.roomPin);
+        const filteredCount = getFilteredPrompts().length;
+        const offlineNotice = appState.wsStatus === 'offline_preview'
+          ? `<div class="notice-banner">🟠 <strong>目前為本地檔案預覽模式</strong>（未連接 Cloudflare Worker）：多人手機連線需部署至 Worker 後運作。你可立即點選右方「<strong>🖥️ 純投影單螢幕主持（Mode A）</strong>」直接試玩全套題庫與木塊特效！</div>`
+          : '';
+
+        stage.innerHTML = `
+          ${renderModeSwitcherHtml()}
+          ${offlineNotice}
+          <div class="lobby-grid">
+            <section class="board-card">
+              <div class="room-pin-box">
+                <div class="qr-frame" id="lobby-qr-click" title="點擊放大 QR Code">${QRGenerator.toSVG(joinUrl)}</div>
+                <div style="flex:1;min-width:180px;">
+                  <div style="font-weight:700;color:var(--text-muted);">手機掃描 QR Code 或輸入房號</div>
+                  <div class="pin-digits tabular-nums">${escapeHtml(appState.roomPin)}</div>
+                  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="btn-open-qr-big">🔍 放大 QR</button>
+                    <button type="button" class="btn btn-sm" id="btn-new-room">🎲 換新房號</button>
+                    <button type="button" class="btn btn-sm" id="btn-join-as-player">📱 用此裝置加入玩</button>
+                  </div>
+                </div>
+              </div>
+              <div class="kraft-tray" style="margin-top:18px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>👥 已加入團友（${players.length} 人）</strong>
+                  <span style="font-size:0.85rem;color:var(--text-muted);">支援 2–30+ 人同場搶答</span>
+                </div>
+                <div class="player-chips">
+                  ${players.length === 0
+                    ? `<span style="color:var(--text-muted);font-size:0.92rem;">等待團友掃碼加入中...（可按上方「用此裝置加入玩」或用手機掃碼測試）</span>`
+                    : players.map((p) => `<span class="player-chip ${p.connected ? '' : 'offline'}">${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</span>`).join('')}
+                </div>
+              </div>
+            </section>
+
+            <section class="board-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+              <div>
+                <h2 style="margin:0 0 10px;font-size:1.35rem;">🎲 開局設定概覽</h2>
+                <ul style="margin:0;padding-left:20px;line-height:1.9;color:var(--text-primary);">
+                  <li>每局題數：<strong>${appState.settings.rounds} 題</strong>（已啟用題庫共 <strong>${filteredCount} 題</strong>）</li>
+                  <li>每題限時：<strong>${appState.settings.timeLimitSec} 秒</strong></li>
+                  <li>漸進提示：<strong>${appState.settings.hintIntervalSec > 0 ? `每 ${appState.settings.hintIntervalSec} 秒揭曉 1 字` : '已關閉'}</strong></li>
+                </ul>
+                <div style="margin-top:14px;">
+                  <button type="button" class="btn btn-sm" id="btn-lobby-settings">⚙️ 調整題數／分類／自訂題目</button>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn btn-primary btn-lg" id="btn-modec-start" style="width:100%;" ${appState.wsStatus !== 'connected' ? 'disabled' : ''}>
+                  🚀 開始《翻方言》搶答！
+                </button>
+              </div>
+            </section>
+          </div>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.ROUND_INTRO) {
+        stage.innerHTML = `
+          <section class="board-card" style="text-align:center;padding:54px 24px;">
+            <div class="round-counter tabular-nums" style="font-size:1.4rem;">第 ${rs.currentRound} / ${rs.totalRounds} 題</div>
+            <div style="margin:18px 0;">
+              <span class="category-pill" style="font-size:1.4rem;padding:10px 26px;">${escapeHtml(getCategoryLabel(rs.prompt?.category))}</span>
+            </div>
+            <p style="font-size:1.25rem;color:var(--text-muted);margin:14px 0 24px;">準備好手機，字塊即將登場！</p>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-modec-begin-now">▶️ 立即出題</button>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.PLAYING) {
+        const prompt = rs.prompt;
+        const hintMap = new Map((prompt.revealedHints || []).map((h) => [h.index, h.char]));
+        const sec = Math.ceil(rs.remainingMs / 1000);
+        const pct = Math.max(0, Math.min(100, (rs.remainingMs / Math.max(1, rs.config.timeLimitSec * 1000)) * 100));
+        const nextHintText = rs.nextHintMs > 0 ? `下次自動提示：${Math.ceil(rs.nextHintMs / 1000)} 秒` : '已達提示上限';
+
+        let slotsHtml = '';
+        for (let i = 0; i < prompt.length; i++) {
+          const hintedChar = hintMap.get(i);
+          slotsHtml += `<div class="answer-slot ${hintedChar ? 'hinted' : ''}"><span>${hintedChar ? escapeHtml(hintedChar) : ''}</span><span class="slot-index">${i + 1}</span></div>`;
+        }
+
+        const tilesHtml = (prompt.scrambledTiles || [])
+          .map((t) => `<div class="wood-tile projector-tile">${escapeHtml(t.char)}</div>`)
+          .join('');
+
+        stage.innerHTML = `
+          <section class="board-card">
+            <div class="round-hud">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span class="category-pill">${escapeHtml(getCategoryLabel(prompt.category))}</span>
+                <span class="round-counter tabular-nums">第 ${rs.currentRound} / ${rs.totalRounds} 題</span>
+                <span class="nav-badge tabular-nums">✅ ${rs.solvedCount} / ${rs.connectedCount} 人已破譯</span>
+              </div>
+              <div id="hud-timer-box" class="timer-display tabular-nums ${sec <= 10 ? 'urgent' : ''}">
+                <span>${rs.paused ? '⏸️' : '⏱️'}</span>
+                <span id="hud-timer-text">${rs.paused ? '已暫停' : `${sec} 秒`}</span>
+              </div>
+            </div>
+
+            <div class="timer-bar-wrap"><div id="hud-timer-bar" class="timer-bar-fill" style="width:${pct}%"></div></div>
+
+            <div class="blueprint-section kraft-tray">
+              <div class="section-label-row">
+                <span>🧩 原句字位（共 ${prompt.length} 字）</span>
+                <span id="hud-next-hint" class="tabular-nums">${nextHintText}</span>
+              </div>
+              <div class="slot-grid">${slotsHtml}</div>
+            </div>
+
+            <div class="tile-rack" aria-label="亂序字塊">${tilesHtml}</div>
+
+            <div class="live-feed">
+              ${(rs.solvedOrder || []).map((s) => `
+                <span class="solve-pill tabular-nums">
+                  #${s.rank} ${escapeHtml(s.avatar)} ${escapeHtml(s.name)}（${(s.elapsedMs / 1000).toFixed(1)}s · +${s.points}${s.mult > 1 ? ` 🔥x${s.mult}` : ''}）
+                </span>
+              `).join('')}
+            </div>
+
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
+              <button type="button" class="btn btn-indigo" id="btn-modec-hint">💡 立即給提示</button>
+              <button type="button" class="btn btn-ochre" id="btn-modec-pause">${rs.paused ? '▶️ 繼續計時' : '⏸️ 暫停'}</button>
+              <button type="button" class="btn btn-forest" id="btn-modec-reveal">👀 揭曉答案</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.ROUND_REVEAL) {
+        const prompt = rs.prompt;
+        const isLast = rs.currentRound >= rs.totalRounds;
+        const topSolvers = (rs.solvedOrder || []).slice(0, 5);
+        const topBoard = (rs.rankings || []).slice(0, 6);
+
+        stage.innerHTML = `
+          <section class="board-card">
+            <div class="round-hud">
+              <span class="category-pill">${escapeHtml(getCategoryLabel(prompt.category))}</span>
+              <span class="round-counter tabular-nums">第 ${rs.currentRound} / ${rs.totalRounds} 題 · ${escapeHtml(rs.lastEventNote || '答案揭曉')}</span>
+            </div>
+            <div class="reveal-answer-box">
+              <div style="font-size:0.95rem;font-weight:700;color:var(--accent-forest);">✅ 正確原句</div>
+              <div class="reveal-answer-text">${escapeHtml(prompt.answer)}</div>
+              ${prompt.note ? `<div class="reveal-note">📌 ${escapeHtml(prompt.note)}</div>` : ''}
+            </div>
+
+            <div class="lobby-grid">
+              <div class="kraft-tray">
+                <h3 style="margin:0 0 10px;">⚡ 本題最快破譯</h3>
+                ${topSolvers.length === 0
+                  ? `<p style="color:var(--text-muted);margin:0;">今題無人成功破譯，下一題加油！</p>`
+                  : topSolvers.map((s) => `
+                    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #D9CCB4;">
+                      <span><strong>#${s.rank}</strong> ${escapeHtml(s.avatar)} ${escapeHtml(s.name)}</span>
+                      <span class="tabular-nums"><strong>+${s.points}</strong> 分（${(s.elapsedMs / 1000).toFixed(1)}s）${s.mult > 1 ? ` 🔥x${s.mult}` : ''}</span>
+                    </div>
+                  `).join('')}
+              </div>
+
+              <div class="kraft-tray">
+                <h3 style="margin:0 0 10px;">🏆 總分龍虎榜</h3>
+                ${topBoard.map((p) => `
+                  <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #D9CCB4;">
+                    <span><strong>#${p.rank}</strong> ${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</span>
+                    <span class="tabular-nums"><strong>${p.score}</strong> 分 ${p.streak >= 2 ? `🔥${p.streak}連勝` : ''}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;gap:12px;margin-top:22px;">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-modec-next">
+                ${isLast ? '🏆 前往總結頒獎台' : '➡️ 下一題'}
+              </button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.SETTLEMENT) {
+        renderSettlementView(stage, rs.rankings || [], false);
+      }
+    }
+
+    function renderHostModeA(stage) {
+      const g = appState.localGame;
+
+      if (g.phase === PHASES.LOBBY) {
+        const filteredCount = getFilteredPrompts().length;
+        stage.innerHTML = `
+          ${renderModeSwitcherHtml()}
+          <section class="board-card">
+            <div class="lobby-grid">
+              <div>
+                <h2 style="margin:0 0 10px;font-size:1.4rem;">🖥️ 單螢幕投影主持模式（免手機連線）</h2>
+                <p style="color:var(--text-muted);margin:0 0 16px;">大螢幕會展示特大木質亂序字塊並定時揭曉提示字位；現場團友舉手喊出原句後，由主持直接點擊對應組別按鈕判分！</p>
+                <div class="kraft-tray">
+                  <strong>👥 參賽組別（${g.teams.length} 組）</strong>
+                  <div class="player-chips">
+                    ${g.teams.map((t) => `<span class="player-chip">🚩 ${escapeHtml(t.name)}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+                <ul style="margin:0;padding-left:20px;line-height:1.9;">
+                  <li>每局題數：<strong>${appState.settings.rounds} 題</strong>（已啟用題庫共 <strong>${filteredCount} 題</strong>）</li>
+                  <li>每題限時：<strong>${appState.settings.timeLimitSec} 秒</strong></li>
+                  <li>自動提示：<strong>${appState.settings.hintIntervalSec > 0 ? `每 ${appState.settings.hintIntervalSec} 秒自動亮 1 字` : '手動控制'}</strong></li>
+                </ul>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <button type="button" class="btn btn-sm" id="btn-lobby-settings">⚙️ 修改組名／題庫／自訂題目</button>
+                  <button type="button" class="btn btn-primary btn-lg" id="btn-modea-start">🚀 開始單螢幕《翻方言》！</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (g.phase === PHASES.ROUND_INTRO) {
+        stage.innerHTML = `
+          <section class="board-card" style="text-align:center;padding:54px 24px;">
+            <div class="round-counter tabular-nums" style="font-size:1.4rem;">第 ${g.currentRound} / ${g.totalRounds} 題</div>
+            <div style="margin:18px 0;">
+              <span class="category-pill" style="font-size:1.4rem;padding:10px 26px;">${escapeHtml(getCategoryLabel(g.currentPrompt?.category))}</span>
+            </div>
+            <p style="font-size:1.25rem;color:var(--text-muted);margin:14px 0 24px;">各組準備舉手搶答！</p>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-modea-begin-now">▶️ 立即出題</button>
+          </section>
+        `;
+        return;
+      }
+
+      if (g.phase === PHASES.PLAYING) {
+        const now = g.paused ? g.pausedAt : Date.now();
+        const remMs = Math.max(0, g.roundEndsAt - now);
+        const totalMs = g.roundTimeLimitSec * 1000;
+        const sec = Math.ceil(remMs / 1000);
+        const pct = Math.max(0, Math.min(100, (remMs / Math.max(1, totalMs)) * 100));
+        const nextHintMs = g.nextHintAt > 0 ? Math.max(0, g.nextHintAt - now) : 0;
+
+        const chars = Array.from(g.cleanText);
+        const hintMap = new Map();
+        for (let i = 0; i < g.revealedHintCount && i < g.hintOrder.length; i++) {
+          const pos = g.hintOrder[i];
+          hintMap.set(pos, chars[pos]);
+        }
+
+        let slotsHtml = '';
+        for (let i = 0; i < chars.length; i++) {
+          const ch = hintMap.get(i);
+          slotsHtml += `<div class="answer-slot ${ch ? 'hinted' : ''}"><span>${ch ? escapeHtml(ch) : ''}</span><span class="slot-index">${i + 1}</span></div>`;
+        }
+
+        const tilesHtml = g.scrambledTiles
+          .map((t) => `<div class="wood-tile projector-tile">${escapeHtml(t.char)}</div>`)
+          .join('');
+
+        stage.innerHTML = `
+          <section class="board-card">
+            <div class="round-hud">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span class="category-pill">${escapeHtml(getCategoryLabel(g.currentPrompt.category))}</span>
+                <span class="round-counter tabular-nums">第 ${g.currentRound} / ${g.totalRounds} 題</span>
+              </div>
+              <div id="hud-timer-box" class="timer-display tabular-nums ${sec <= 10 ? 'urgent' : ''}">
+                <span>${g.paused ? '⏸️' : '⏱️'}</span>
+                <span id="hud-timer-text">${g.paused ? '已暫停' : `${sec} 秒`}</span>
+              </div>
+            </div>
+
+            <div class="timer-bar-wrap"><div id="hud-timer-bar" class="timer-bar-fill" style="width:${pct}%"></div></div>
+
+            <div class="blueprint-section kraft-tray">
+              <div class="section-label-row">
+                <span>🧩 原句字位（共 ${chars.length} 字）</span>
+                <span id="hud-next-hint" class="tabular-nums">${nextHintMs > 0 ? `下次自動提示：${Math.ceil(nextHintMs / 1000)} 秒` : '可按下方按鈕手動提示'}</span>
+              </div>
+              <div class="slot-grid">${slotsHtml}</div>
+            </div>
+
+            <div class="tile-rack">${tilesHtml}</div>
+
+            <div class="kraft-tray" style="margin-top:18px;">
+              <div style="font-weight:900;margin-bottom:10px;text-align:center;">👇 邊組搶答成功？點擊即加分並揭曉原句</div>
+              <div class="team-award-grid">
+                ${g.teams.map((t) => `
+                  <button type="button" class="btn btn-forest team-score-btn" data-modea-award="${escapeHtml(t.id)}">
+                    <span style="font-size:1.15rem;">🏆 ${escapeHtml(t.name)} 答中</span>
+                    <span class="tabular-nums" style="font-size:0.85rem;opacity:0.9;">現有 ${t.score} 分 ${t.streak >= 1 ? `· 🔥${t.streak}連勝` : ''}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px;">
+              <button type="button" class="btn btn-indigo" id="btn-modea-hint">💡 立即給提示</button>
+              <button type="button" class="btn btn-ochre" id="btn-modea-pause">${g.paused ? '▶️ 繼續計時' : '⏸️ 暫停'}</button>
+              <button type="button" class="btn" id="btn-modea-reveal">👀 無人答中・揭曉答案</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (g.phase === PHASES.ROUND_REVEAL) {
+        const isLast = g.currentRound >= g.totalRounds;
+        const rankedTeams = [...g.teams].sort((a, b) => b.score - a.score);
+        stage.innerHTML = `
+          <section class="board-card">
+            <div class="round-hud">
+              <span class="category-pill">${escapeHtml(getCategoryLabel(g.currentPrompt.category))}</span>
+              <span class="round-counter tabular-nums">第 ${g.currentRound} / ${g.totalRounds} 題 · ${escapeHtml(g.lastEventNote)}</span>
+            </div>
+            <div class="reveal-answer-box">
+              <div style="font-size:0.95rem;font-weight:700;color:var(--accent-forest);">✅ 正確原句</div>
+              <div class="reveal-answer-text">${escapeHtml(g.cleanText)}</div>
+              ${g.currentPrompt.note ? `<div class="reveal-note">📌 ${escapeHtml(g.currentPrompt.note)}</div>` : ''}
+            </div>
+            <div class="kraft-tray">
+              <h3 style="margin:0 0 10px;">🏆 各組即時積分</h3>
+              ${rankedTeams.map((t, idx) => `
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #D9CCB4;">
+                  <span><strong>#${idx + 1}</strong> ${escapeHtml(t.name)}</span>
+                  <span class="tabular-nums"><strong>${t.score}</strong> 分 ${t.streak >= 2 ? `🔥${t.streak}連勝` : ''}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:flex;justify-content:center;margin-top:20px;">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-modea-next">
+                ${isLast ? '🏆 前往總結頒獎台' : '➡️ 下一題'}
+              </button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (g.phase === PHASES.SETTLEMENT) {
+        const ranked = [...g.teams]
+          .sort((a, b) => b.score - a.score || b.maxStreak - a.maxStreak)
+          .map((t, idx) => ({
+            rank: idx + 1,
+            avatar: '🚩',
+            name: t.name,
+            score: t.score,
+            solvedCount: t.solvedCount,
+            maxStreak: t.maxStreak,
+            avgSolveMs: t.solvedCount > 0 ? Math.round(t.totalSolveMs / t.solvedCount) : null,
+          }));
+        renderSettlementView(stage, ranked, true);
+      }
+    }
+
+    function renderSettlementView(stage, rankings, isModeA) {
+      const top3 = rankings.slice(0, 3);
+      const medals = ['🥇 冠軍', '🥈 亞軍', '🥉 季軍'];
+      stage.innerHTML = `
+        <section class="board-card" style="text-align:center;">
+          <h1 style="margin:0 0 6px;font-size:2rem;">🎉 《翻方言》頒獎台</h1>
+          <p style="color:var(--text-muted);margin:0 0 18px;">多謝各位團友全情投入，邊個係全場最強方言破譯王？</p>
+
+          <div class="podium-grid">
+            ${top3.length === 0
+              ? `<div class="podium-card" style="grid-column:1/-1;">今局未有積分紀錄</div>`
+              : top3.map((p, idx) => `
+                <div class="podium-card rank-${idx + 1}">
+                  <div style="font-size:1.15rem;font-weight:900;margin-bottom:6px;">${medals[idx]}</div>
+                  <div style="font-size:2.4rem;">${escapeHtml(p.avatar)}</div>
+                  <div style="font-size:1.3rem;font-weight:900;margin:6px 0;">${escapeHtml(p.name)}</div>
+                  <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;color:var(--accent-terracotta);">${p.score} 分</div>
+                  <div class="tabular-nums" style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">
+                    答中 ${p.solvedCount} 題${p.avgSolveMs ? ` · 平均 ${(p.avgSolveMs / 1000).toFixed(1)}s` : ''}
+                  </div>
+                </div>
+              `).join('')}
+          </div>
+
+          ${rankings.length > 3 ? `
+            <div class="kraft-tray" style="text-align:left;margin-top:16px;">
+              <table class="rank-table tabular-nums">
+                <thead><tr><th>名次</th><th>玩家</th><th>總分</th><th>答中題數</th><th>最高連勝</th></tr></thead>
+                <tbody>
+                  ${rankings.map((p) => `
+                    <tr>
+                      <td><strong>#${p.rank}</strong></td>
+                      <td>${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</td>
+                      <td><strong>${p.score}</strong></td>
+                      <td>${p.solvedCount}</td>
+                      <td>${p.maxStreak}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px;">
+            <button type="button" class="btn btn-primary btn-lg" id="${isModeA ? 'btn-modea-replay' : 'btn-modec-replay'}">🔄 再開新一局</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPlayerView(stage) {
+      if (!appState.joined) {
+        const offlineNote = appState.wsStatus === 'offline_preview'
+          ? `<div class="notice-banner">🟠 目前為本地檔案預覽模式，未連接 Cloudflare Worker；部署後即可用手機掃碼加入房間。</div>`
+          : '';
+        stage.innerHTML = `
+          <section class="board-card">
+            ${offlineNote}
+            <h2 style="margin:0 0 6px;font-size:1.45rem;">📱 加入《翻方言》房間</h2>
+            <p style="color:var(--text-muted);margin:0 0 16px;">輸入房號與暱稱，一齊鬥快重組木質字塊！</p>
+            <form id="player-join-form">
+              <div style="margin-bottom:14px;">
+                <label class="field-label" for="join-pin-input">房間編號（4 位英數）</label>
+                <input id="join-pin-input" class="input-ctrl tabular-nums" type="text" maxlength="6" value="${escapeHtml(appState.roomPin)}" placeholder="例如：K7M2" style="text-transform:uppercase;font-weight:900;letter-spacing:0.12em;" required />
+              </div>
+              <div style="margin-bottom:14px;">
+                <label class="field-label" for="join-name-input">你的暱稱</label>
+                <input id="join-name-input" class="input-ctrl" type="text" maxlength="16" value="${escapeHtml(appState.playerName)}" placeholder="輸入名字或花名" required />
+              </div>
+              <label class="field-label">揀選你的桌遊棋子頭像</label>
+              <div class="avatar-picker">
+                ${GAME_CONFIG.AVATARS.map((av) => `
+                  <button type="button" class="avatar-btn ${appState.playerAvatar === av ? 'selected' : ''}" data-pick-avatar="${av}">${av}</button>
+                `).join('')}
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" ${appState.pendingJoin ? 'disabled' : ''}>
+                ${appState.pendingJoin ? '⏳ 正在加入房間...' : '🪑 入座準備開玩'}
+              </button>
+            </form>
+            <div style="text-align:center;margin-top:14px;">
+              <button type="button" class="btn btn-sm" id="btn-back-to-host">⬅️ 返回主持大螢幕</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const rs = appState.remoteState;
+      const phase = rs?.phase || PHASES.LOBBY;
+      const me = rs?.me;
+
+      if (phase === PHASES.LOBBY) {
+        stage.innerHTML = `
+          <section class="board-card" style="text-align:center;padding:34px 18px;">
+            <div style="font-size:3rem;margin-bottom:8px;">${escapeHtml(appState.playerAvatar)}</div>
+            <h2 style="margin:0 0 6px;">${escapeHtml(appState.playerName)} 已入座！</h2>
+            <p style="color:var(--text-muted);margin:0 0 18px;">房間 <strong>${escapeHtml(appState.roomPin)}</strong> 目前共有 <strong>${rs?.connectedCount || 1}</strong> 人連線，請望住大螢幕等主持開波！</p>
+            <div class="nav-badge online" style="display:inline-block;padding:8px 16px;font-size:0.95rem;">☕ 保持畫面開啟（防休眠已啟動）</div>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.ROUND_INTRO) {
+        stage.innerHTML = `
+          <section class="board-card" style="text-align:center;padding:42px 18px;">
+            <div class="round-counter tabular-nums">第 ${rs.currentRound} / ${rs.totalRounds} 題</div>
+            <div style="margin:14px 0;"><span class="category-pill">${escapeHtml(getCategoryLabel(rs.prompt?.category))}</span></div>
+            <p style="font-size:1.15rem;font-weight:700;margin:0;">準備點擊字塊重組原句！</p>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.PLAYING) {
+        const prompt = rs.prompt;
+        if (me?.solvedThisRound && me.solveRecord) {
+          const s = me.solveRecord;
+          stage.innerHTML = `
+            <section class="board-card" style="text-align:center;padding:34px 18px;">
+              <div style="font-size:3rem;">🎉</div>
+              <h2 style="margin:6px 0;color:var(--accent-forest-dark);">破譯成功！第 ${s.rank} 位完成</h2>
+              <div class="tabular-nums" style="font-size:2rem;font-weight:900;color:var(--accent-terracotta);margin:8px 0;">+${s.points} 分</div>
+              <p class="tabular-nums" style="color:var(--text-muted);margin:0 0 14px;">
+                用時 ${(s.elapsedMs / 1000).toFixed(2)} 秒${s.firstBonus ? ' · ⚡首殺 +50' : ''}${s.mult > 1 ? ` · 🔥${s.streak}連勝 x${s.mult}` : ''}
+              </p>
+              <div class="kraft-tray">目前總分：<strong class="tabular-nums">${me.score}</strong> 分 · 等候其他團友完成或倒數結束...</div>
+            </section>
+          `;
+          return;
+        }
+
+        const sec = Math.ceil(rs.remainingMs / 1000);
+        const pct = Math.max(0, Math.min(100, (rs.remainingMs / Math.max(1, rs.config.timeLimitSec * 1000)) * 100));
+        const hintMap = new Map((prompt.revealedHints || []).map((h) => [h.index, h.char]));
+        const usedIds = new Set(appState.selectedTiles.map((t) => t.id));
+        const allPlaced = appState.selectedTiles.length === prompt.length;
+
+        let slotsHtml = '';
+        for (let i = 0; i < prompt.length; i++) {
+          const placed = appState.selectedTiles[i];
+          const ghost = hintMap.get(i);
+          if (placed) {
+            slotsHtml += `<button type="button" class="answer-slot filled" data-remove-slot="${i}" aria-label="移除第 ${i + 1} 字 ${escapeHtml(placed.char)}">${escapeHtml(placed.char)}</button>`;
+          } else if (ghost) {
+            slotsHtml += `<div class="answer-slot ghost-hint" aria-label="提示第 ${i + 1} 字為 ${escapeHtml(ghost)}">${escapeHtml(ghost)}</div>`;
+          } else {
+            slotsHtml += `<div class="answer-slot"><span class="slot-index">${i + 1}</span></div>`;
+          }
+        }
+
+        const tilesHtml = (prompt.scrambledTiles || []).map((t) => {
+          const isUsed = usedIds.has(t.id);
+          return `<button type="button" class="wood-tile ${isUsed ? 'used' : ''}" data-pick-tile="${escapeHtml(t.id)}" ${isUsed ? 'disabled' : ''}>${escapeHtml(t.char)}</button>`;
+        }).join('');
+
+        stage.innerHTML = `
+          <section class="board-card" style="padding:16px;">
+            <div class="round-hud" style="margin-bottom:10px;">
+              <span class="category-pill" style="font-size:0.88rem;padding:4px 12px;">${escapeHtml(getCategoryLabel(prompt.category))}</span>
+              <div id="hud-timer-box" class="timer-display tabular-nums" style="font-size:1.25rem;padding:4px 12px;">
+                <span>${rs.paused ? '⏸️' : '⏱️'}</span>
+                <span id="hud-timer-text">${rs.paused ? '暫停' : `${sec} 秒`}</span>
+              </div>
+            </div>
+            <div class="timer-bar-wrap" style="margin-bottom:12px;"><div id="hud-timer-bar" class="timer-bar-fill" style="width:${pct}%"></div></div>
+
+            <div id="mobile-answer-tray" class="kraft-tray" style="padding:12px;margin-bottom:14px;">
+              <div class="section-label-row" style="font-size:0.82rem;margin-bottom:8px;">
+                <span>👆 點擊下方木塊拼句（點已放字可退回）</span>
+                <span id="hud-next-hint" class="tabular-nums">${rs.nextHintMs > 0 ? `提示：${Math.ceil(rs.nextHintMs / 1000)}s` : ''}</span>
+              </div>
+              <div class="slot-grid">${slotsHtml}</div>
+            </div>
+
+            <div class="tile-rack">${tilesHtml}</div>
+
+            ${appState.lastWrongMsg ? `<div style="text-align:center;color:var(--accent-terracotta-dark);font-weight:700;font-size:0.9rem;margin-top:8px;">${escapeHtml(appState.lastWrongMsg)}</div>` : ''}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:14px;">
+              <button type="button" class="btn btn-sm" id="btn-plr-backspace" ${appState.selectedTiles.length === 0 ? 'disabled' : ''}>⌫ 退格</button>
+              <button type="button" class="btn btn-sm" id="btn-plr-clear" ${appState.selectedTiles.length === 0 ? 'disabled' : ''}>🧹 清空</button>
+              <button type="button" class="btn ${allPlaced ? 'btn-forest' : ''}" id="btn-plr-submit" ${(!allPlaced || rs.paused) ? 'disabled' : ''}>✅ 提交答案</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.ROUND_REVEAL) {
+        const prompt = rs.prompt;
+        const myRank = (rs.rankings || []).find((p) => p.id === appState.playerId);
+        stage.innerHTML = `
+          <section class="board-card" style="text-align:center;">
+            <div class="reveal-answer-box" style="padding:16px;">
+              <div style="font-size:0.9rem;font-weight:700;color:var(--accent-forest);">✅ 正確原句</div>
+              <div class="reveal-answer-text" style="font-size:1.65rem;">${escapeHtml(prompt.answer)}</div>
+              ${prompt.note ? `<div class="reveal-note" style="font-size:0.95rem;">📌 ${escapeHtml(prompt.note)}</div>` : ''}
+            </div>
+            <div class="kraft-tray tabular-nums">
+              你的總分：<strong>${me?.score || 0}</strong> 分 · 目前排名：<strong>#${myRank?.rank || '-'}</strong>
+            </div>
+            <p style="color:var(--text-muted);margin:14px 0 0;font-size:0.92rem;">請留意大螢幕，等候主持開啟下一題！</p>
+          </section>
+        `;
+        return;
+      }
+
+      if (phase === PHASES.SETTLEMENT) {
+        const myRank = (rs.rankings || []).find((p) => p.id === appState.playerId);
+        stage.innerHTML = `
+          <section class="board-card" style="text-align:center;padding:30px 18px;">
+            <div style="font-size:3rem;">🏆</div>
+            <h2 style="margin:6px 0;">遊戲完滿結束！</h2>
+            <div class="tabular-nums" style="font-size:1.8rem;font-weight:900;color:var(--accent-terracotta);margin:8px 0;">
+              第 ${myRank?.rank || '-'} 名 · ${me?.score || 0} 分
+            </div>
+            <p style="color:var(--text-muted);">答中 ${myRank?.solvedCount || 0} 題 · 最高連勝 ${myRank?.maxStreak || 0} 題</p>
+          </section>
+        `;
+      }
+    }
+
+    // ========================================================================
+    // 14. Modals: QR, Settings/Bank, Host Control
+    // ========================================================================
+    function openQrModal() {
+      const pin = appState.roomPin || generateRoomPin();
+      const url = getJoinUrl(pin);
+      document.getElementById('modal-qr-svg').innerHTML = QRGenerator.toSVG(url);
+      document.getElementById('modal-qr-pin').textContent = pin;
+      document.getElementById('modal-qr-url').textContent = url;
+      document.getElementById('modal-qr').showModal();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfg-rounds').value = appState.settings.rounds;
+      document.getElementById('cfg-time').value = appState.settings.timeLimitSec;
+      document.getElementById('cfg-hint').value = appState.settings.hintIntervalSec;
+      document.getElementById('cfg-sfx').value = appState.settings.sfx ? 'on' : 'off';
+      document.getElementById('cfg-teams-input').value = appState.settings.teams.join(', ');
+      renderSettingsCategories();
+      document.getElementById('json-import-status').textContent = '';
+      document.getElementById('modal-settings').showModal();
+    }
+
+    function renderSettingsCategories() {
+      const counts = { bible: 0, cantonese: 0, songs: 0, funny: 0, custom: 0 };
+      for (const p of getAllPrompts()) {
+        if (counts[p.category] !== undefined) counts[p.category]++;
+      }
+      const enabled = new Set(appState.settings.enabledCategories);
+      const wrap = document.getElementById('cfg-categories');
+      wrap.innerHTML = Object.values(CATEGORY_META).map((cat) => `
+        <label class="check-pill">
+          <input type="checkbox" name="cfg-cat" value="${cat.id}" ${enabled.has(cat.id) ? 'checked' : ''} />
+          <span>${cat.label}（${counts[cat.id] || 0}）</span>
+        </label>
+      `).join('');
+    }
+
+    function openHostModal() {
+      renderHostControlList();
+      document.getElementById('modal-host').showModal();
+    }
+
+    function renderHostControlList() {
+      const listEl = document.getElementById('host-score-list');
+      if (appState.viewMode === 'host_mode_a') {
+        const teams = appState.localGame.teams;
+        listEl.innerHTML = teams.map((t) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #E5DAC6;flex-wrap:wrap;">
+            <span><strong>🚩 ${escapeHtml(t.name)}</strong>：<span class="tabular-nums">${t.score}</span> 分</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" data-host-score="${escapeHtml(t.id)}" data-delta="-50">-50</button>
+              <button type="button" class="btn btn-sm btn-forest" data-host-score="${escapeHtml(t.id)}" data-delta="50">+50</button>
+              <button type="button" class="btn btn-sm btn-ochre" data-host-score="${escapeHtml(t.id)}" data-delta="100">+100</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        const players = appState.remoteState?.rankings || [];
+        if (players.length === 0) {
+          listEl.innerHTML = `<p style="color:var(--text-muted);margin:0;">暫時未有玩家加入房間。</p>`;
+          return;
+        }
+        listEl.innerHTML = players.map((p) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #E5DAC6;flex-wrap:wrap;">
+            <span>${escapeHtml(p.avatar)} <strong>${escapeHtml(p.name)}</strong>：<span class="tabular-nums">${p.score}</span> 分</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" data-host-score="${escapeHtml(p.id)}" data-delta="-50">-50</button>
+              <button type="button" class="btn btn-sm btn-forest" data-host-score="${escapeHtml(p.id)}" data-delta="50">+50</button>
+              <button type="button" class="btn btn-sm btn-primary" data-host-kick="${escapeHtml(p.id)}">移出</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function handleJsonImportText(rawText) {
+      const statusEl = document.getElementById('json-import-status');
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (err) {
+        statusEl.style.color = 'var(--accent-terracotta-dark)';
+        statusEl.textContent = `❌ JSON 格式錯誤：${err.message}`;
+        return;
+      }
+
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.prompts) ? parsed.prompts : null);
+      if (!arr) {
+        statusEl.style.color = 'var(--accent-terracotta-dark)';
+        statusEl.textContent = '❌ 格式不符：請提供題目陣列 [...] 或 { "prompts": [...] }';
+        return;
+      }
+
+      let added = 0;
+      const existingSet = new Set(appState.customBank.map((p) => normalizePhrase(p.text)));
+      for (const item of arr) {
+        const clean = normalizePhrase(item?.text || '');
+        const chars = Array.from(clean);
+        if (chars.length < 2 || chars.length > 28 || new Set(chars).size < 2) continue;
+        if (existingSet.has(clean)) continue;
+        existingSet.add(clean);
+        appState.customBank.push({
+          id: generateId('cust'),
+          category: 'custom',
+          text: clean,
+          note: String(item?.note || '').slice(0, 80),
+        });
+        added++;
+      }
+
+      savePersistedState();
+      renderSettingsCategories();
+      statusEl.style.color = 'var(--accent-forest-dark)';
+      statusEl.textContent = added > 0
+        ? `✅ 成功匯入 ${added} 題至「✨ 自訂題目」分類！`
+        : '⚠️ 未有新題目加入（可能全部重複或字數不符 2–28 字）。';
+    }
+
+    // ========================================================================
+    // 15. Event Delegation & Keyboard Shortcuts (Suppressed Inside Inputs)
+    // ========================================================================
+    function setupEventListeners() {
+      document.getElementById('btn-nav-qr').addEventListener('click', openQrModal);
+      document.getElementById('btn-nav-rules').addEventListener('click', () => document.getElementById('modal-rules').showModal());
+      document.getElementById('btn-nav-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-nav-host').addEventListener('click', openHostModal);
+      document.getElementById('btn-nav-restart').addEventListener('click', () => {
+        if (appState.viewMode === 'host_mode_a') {
+          modeAReset();
+          showToast('已重置單螢幕遊戲');
+        } else if (appState.viewMode === 'host_mode_c') {
+          if (sendWS({ type: 'HOST_RESET' })) {
+            showToast('已重置房間返回大廳');
+          }
+        } else {
+          disconnectWS();
+          appState.joined = false;
+          appState.pendingJoin = false;
+          appState.remoteState = null;
+          renderStage();
+        }
+      });
+
+      document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dlg = document.getElementById(btn.getAttribute('data-close-dialog'));
+          if (dlg) dlg.close();
+        });
+      });
+
+      document.querySelectorAll('dialog.tabletop-dialog').forEach((dlg) => {
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg) dlg.close();
+        });
+      });
+
+      document.getElementById('btn-copy-room-url').addEventListener('click', async () => {
+        const url = document.getElementById('modal-qr-url').textContent;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('✅ 已複製加入連結！');
+        } catch {
+          showToast('請手動選取連結複製', true);
+        }
+      });
+
+      document.getElementById('btn-add-custom').addEventListener('click', () => {
+        const ta = document.getElementById('custom-paste-input');
+        const lines = ta.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+          showToast('請先輸入最少一句自訂句子', true);
+          return;
+        }
+        const existingSet = new Set(appState.customBank.map((p) => normalizePhrase(p.text)));
+        const previewItems = [];
+        for (const line of lines) {
+          const [rawText, rawNote = ''] = line.split('|');
+          const clean = normalizePhrase(rawText || '');
+          const chars = Array.from(clean);
+          if (chars.length < 2 || chars.length > 28 || new Set(chars).size < 2) continue;
+          if (!existingSet.has(clean)) {
+            existingSet.add(clean);
+            appState.customBank.push({ id: generateId('cust'), category: 'custom', text: clean, note: rawNote.trim().slice(0, 80) });
+          }
+          const scrambled = scramblePhrase(clean).map((t) => t.char).join(' ');
+          previewItems.push(`<div>🪵 <strong>${escapeHtml(scrambled)}</strong> → ${escapeHtml(clean)}</div>`);
+        }
+        ta.value = '';
+        savePersistedState();
+        renderSettingsCategories();
+        document.getElementById('custom-preview-box').innerHTML = previewItems.length > 0
+          ? `<div style="color:var(--accent-forest-dark);font-weight:700;margin-bottom:4px;">✅ 已加入並自動洗牌預覽：</div>${previewItems.slice(0, 5).join('')}`
+          : `<div style="color:var(--accent-terracotta-dark);">⚠️ 句子需為 2–28 個不完全相同的字。</div>`;
+      });
+
+      document.getElementById('btn-clear-custom').addEventListener('click', () => {
+        appState.customBank = [];
+        savePersistedState();
+        renderSettingsCategories();
+        document.getElementById('custom-preview-box').innerHTML = '<span style="color:var(--text-muted);">已清空所有自訂題目。</span>';
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ version: 1, prompts: getAllPrompts() }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'scramble-phrase-bank.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      });
+
+      const readJsonFile = (file) => {
+        const statusEl = document.getElementById('json-import-status');
+        const reader = new FileReader();
+        reader.onload = () => handleJsonImportText(String(reader.result || ''));
+        reader.onerror = () => {
+          statusEl.style.color = 'var(--accent-terracotta-dark)';
+          statusEl.textContent = '❌ 無法讀取檔案，請確認選擇的是有效 .json 文字檔。';
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        readJsonFile(file);
+        e.target.value = '';
+      });
+
+      const dropzone = document.getElementById('json-dropzone');
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        readJsonFile(file);
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        const rounds = Math.max(GAME_CONFIG.MIN_ROUNDS, Math.min(GAME_CONFIG.MAX_ROUNDS, Number(document.getElementById('cfg-rounds').value) || GAME_CONFIG.DEFAULT_ROUNDS));
+        const timeLimitSec = Math.max(GAME_CONFIG.MIN_TIME_LIMIT_SEC, Math.min(GAME_CONFIG.MAX_TIME_LIMIT_SEC, Number(document.getElementById('cfg-time').value) || GAME_CONFIG.DEFAULT_TIME_LIMIT_SEC));
+        const hintIntervalSec = Math.max(GAME_CONFIG.MIN_HINT_INTERVAL_SEC, Math.min(GAME_CONFIG.MAX_HINT_INTERVAL_SEC, Number(document.getElementById('cfg-hint').value) || 0));
+        const sfx = document.getElementById('cfg-sfx').value === 'on';
+        const enabledCategories = Array.from(document.querySelectorAll('input[name="cfg-cat"]:checked')).map((el) => el.value);
+        const teams = document.getElementById('cfg-teams-input').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean).slice(0, 6);
+
+        if (enabledCategories.length === 0) {
+          showToast('請最少勾選一個題庫分類！', true);
+          return;
+        }
+
+        appState.settings.rounds = rounds;
+        appState.settings.timeLimitSec = timeLimitSec;
+        appState.settings.hintIntervalSec = hintIntervalSec;
+        appState.settings.sfx = sfx;
+        appState.settings.enabledCategories = enabledCategories;
+        if (teams.length >= 2) appState.settings.teams = teams;
+
+        SoundFX.setEnabled(sfx);
+        savePersistedState();
+        if (appState.localGame.phase === PHASES.LOBBY) initModeATeams();
+        if (appState.viewMode === 'host_mode_c' && appState.wsStatus === 'connected') {
+          sendWS({ type: 'HOST_UPDATE_CONFIG', config: { rounds, timeLimitSec, hintIntervalSec } });
+        }
+        document.getElementById('modal-settings').close();
+        showToast('💾 設定已儲存！');
+        renderStage();
+      });
+
+      document.getElementById('host-btn-pause').addEventListener('click', () => {
+        if (appState.viewMode === 'host_mode_a') modeATogglePause();
+        else sendWS({ type: appState.remoteState?.paused ? 'HOST_RESUME' : 'HOST_PAUSE' });
+      });
+      document.getElementById('host-btn-hint').addEventListener('click', () => {
+        if (appState.viewMode === 'host_mode_a') modeARevealOneHint();
+        else sendWS({ type: 'HOST_HINT' });
+      });
+      document.getElementById('host-btn-reveal').addEventListener('click', () => {
+        document.getElementById('modal-host').close();
+        if (appState.viewMode === 'host_mode_a') modeARevealNoWinner('主持揭曉答案');
+        else sendWS({ type: 'HOST_REVEAL' });
+      });
+      document.getElementById('host-btn-skip').addEventListener('click', () => {
+        document.getElementById('modal-host').close();
+        if (appState.viewMode === 'host_mode_a') modeARevealNoWinner('主持跳過此題');
+        else sendWS({ type: 'HOST_SKIP' });
+      });
+      document.getElementById('host-btn-settle').addEventListener('click', () => {
+        document.getElementById('modal-host').close();
+        if (appState.viewMode === 'host_mode_a') modeASettle();
+        else sendWS({ type: 'HOST_SETTLE' });
+      });
+
+      document.getElementById('host-score-list').addEventListener('click', (e) => {
+        const scoreBtn = e.target.closest('[data-host-score]');
+        if (scoreBtn) {
+          const targetId = scoreBtn.getAttribute('data-host-score');
+          const delta = Number(scoreBtn.getAttribute('data-delta')) || 0;
+          if (appState.viewMode === 'host_mode_a') {
+            const t = appState.localGame.teams.find((x) => x.id === targetId);
+            if (t) { t.score = Math.max(0, t.score + delta); renderHostControlList(); renderStage(); }
+          } else {
+            sendWS({ type: 'HOST_ADJUST_SCORE', playerId: targetId, delta });
+          }
+          return;
+        }
+        const kickBtn = e.target.closest('[data-host-kick]');
+        if (kickBtn) {
+          sendWS({ type: 'HOST_KICK', playerId: kickBtn.getAttribute('data-host-kick') });
+        }
+      });
+
+      const stage = document.getElementById('app-stage');
+      stage.addEventListener('click', (e) => {
+        const switchBtn = e.target.closest('[data-switch-mode]');
+        if (switchBtn) {
+          const nextMode = switchBtn.getAttribute('data-switch-mode');
+          if (nextMode === appState.viewMode) return;
+          appState.viewMode = nextMode;
+          if (nextMode === 'host_mode_a') {
+            disconnectWS();
+            initModeATeams();
+          } else if (nextMode === 'host_mode_c') {
+            connectModeC('host', appState.roomPin || generateRoomPin());
+          }
+          renderStage();
+          return;
+        }
+
+        const id = e.target.closest('button, #lobby-qr-click')?.id;
+        if (id === 'lobby-qr-click' || id === 'btn-open-qr-big') { openQrModal(); return; }
+        if (id === 'btn-lobby-settings') { openSettingsModal(); return; }
+        if (id === 'btn-new-room') {
+          const newPin = generateRoomPin();
+          connectModeC('host', newPin);
+          showToast(`🎲 已開新房號：${newPin}`);
+          renderStage();
+          return;
+        }
+        if (id === 'btn-join-as-player') {
+          appState.viewMode = 'player_mode_c';
+          appState.joined = false;
+          appState.pendingJoin = false;
+          connectModeC('player', appState.roomPin || generateRoomPin());
+          renderStage();
+          return;
+        }
+        if (id === 'btn-back-to-host') {
+          appState.viewMode = 'host_mode_c';
+          appState.pendingJoin = false;
+          connectModeC('host', appState.roomPin || generateRoomPin());
+          renderStage();
+          return;
+        }
+
+        if (id === 'btn-modec-start') {
+          const prompts = getFilteredPrompts();
+          if (prompts.length === 0) { showToast('請先揀選題庫分類！', true); return; }
+          sendWS({
+            type: 'HOST_START',
+            config: {
+              rounds: appState.settings.rounds,
+              timeLimitSec: appState.settings.timeLimitSec,
+              hintIntervalSec: appState.settings.hintIntervalSec,
+            },
+            prompts,
+          });
+          return;
+        }
+        if (id === 'btn-modec-begin-now') { sendWS({ type: 'HOST_BEGIN_PLAY' }); return; }
+        if (id === 'btn-modec-hint') { sendWS({ type: 'HOST_HINT' }); return; }
+        if (id === 'btn-modec-pause') { sendWS({ type: appState.remoteState?.paused ? 'HOST_RESUME' : 'HOST_PAUSE' }); return; }
+        if (id === 'btn-modec-reveal') { sendWS({ type: 'HOST_REVEAL' }); return; }
+        if (id === 'btn-modec-next') { sendWS({ type: 'HOST_NEXT_ROUND' }); return; }
+        if (id === 'btn-modec-replay') { sendWS({ type: 'HOST_RESET' }); return; }
+
+        if (id === 'btn-modea-start') { modeAStartGame(); return; }
+        if (id === 'btn-modea-begin-now') { modeABeginPlaying(); return; }
+        if (id === 'btn-modea-hint') { modeARevealOneHint(); return; }
+        if (id === 'btn-modea-pause') { modeATogglePause(); return; }
+        if (id === 'btn-modea-reveal') { modeARevealNoWinner('無人答中・揭曉答案'); return; }
+        if (id === 'btn-modea-next') { modeANextRoundIntro(); return; }
+        if (id === 'btn-modea-replay') { modeAReset(); return; }
+
+        const awardBtn = e.target.closest('[data-modea-award]');
+        if (awardBtn) {
+          modeAAwardTeam(awardBtn.getAttribute('data-modea-award'));
+          return;
+        }
+
+        const avBtn = e.target.closest('[data-pick-avatar]');
+        if (avBtn) {
+          appState.playerAvatar = avBtn.getAttribute('data-pick-avatar');
+          renderStage();
+          return;
+        }
+
+        const tileBtn = e.target.closest('[data-pick-tile]');
+        if (tileBtn) {
+          const tileId = tileBtn.getAttribute('data-pick-tile');
+          const tile = (appState.remoteState?.prompt?.scrambledTiles || []).find((t) => t.id === tileId);
+          if (tile && !appState.selectedTiles.some((x) => x.id === tileId)) {
+            appState.selectedTiles.push(tile);
+            appState.lastWrongMsg = '';
+            SoundFX.woodTap();
+            renderStage();
+          }
+          return;
+        }
+
+        const slotBtn = e.target.closest('[data-remove-slot]');
+        if (slotBtn) {
+          const idx = Number(slotBtn.getAttribute('data-remove-slot'));
+          if (idx >= 0 && idx < appState.selectedTiles.length) {
+            appState.selectedTiles.splice(idx, 1);
+            appState.lastWrongMsg = '';
+            SoundFX.woodReturn();
+            renderStage();
+          }
+          return;
+        }
+
+        if (id === 'btn-plr-backspace') {
+          if (appState.selectedTiles.length > 0) {
+            appState.selectedTiles.pop();
+            SoundFX.woodReturn();
+            renderStage();
+          }
+          return;
+        }
+        if (id === 'btn-plr-clear') {
+          if (appState.selectedTiles.length > 0) {
+            appState.selectedTiles = [];
+            SoundFX.woodReturn();
+            renderStage();
+          }
+          return;
+        }
+        if (id === 'btn-plr-submit') {
+          if (Date.now() < appState.submitCooldownUntil) {
+            showToast('慢少少再提交！', true);
+            return;
+          }
+          const answer = appState.selectedTiles.map((t) => t.char).join('');
+          sendWS({
+            type: 'SUBMIT',
+            roundId: appState.remoteState?.currentRoundId,
+            answer,
+            clientTs: Date.now(),
+          });
+          return;
+        }
+      });
+
+      stage.addEventListener('submit', (e) => {
+        if (e.target.id !== 'player-join-form') return;
+        e.preventDefault();
+        const pin = (document.getElementById('join-pin-input')?.value || '').trim().toUpperCase();
+        const name = (document.getElementById('join-name-input')?.value || '').trim();
+        if (pin.length < 4 || !name) {
+          showToast('請輸入 4 位房號同暱稱！', true);
+          return;
+        }
+        appState.playerName = name;
+        safeStorage.set('sp_player_name_v1', name);
+        safeStorage.set('sp_player_avatar_v1', appState.playerAvatar);
+        if (!isLiveWorkerOrigin()) {
+          showToast('目前為本地檔案預覽，請先部署至 Cloudflare Worker 再由手機加入。', true);
+          return;
+        }
+        appState.pendingJoin = true;
+        renderStage();
+        if (pin !== appState.roomPin || appState.wsStatus !== 'connected') {
+          connectModeC('player', pin);
+        } else {
+          sendWS({ type: 'PLAYER_JOIN', playerId: appState.playerId, name, avatar: appState.playerAvatar });
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const active = document.activeElement;
+        if (
+          active &&
+          (active.tagName === 'INPUT' ||
+            active.tagName === 'TEXTAREA' ||
+            active.tagName === 'SELECT' ||
+            active.isContentEditable)
+        ) {
+          return;
+        }
+
+        if (appState.viewMode === 'player_mode_c') return;
+        if (document.querySelector('dialog.tabletop-dialog[open]')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (appState.viewMode === 'host_mode_a' && appState.localGame.phase === PHASES.PLAYING) {
+            modeATogglePause();
+          } else if (appState.viewMode === 'host_mode_c' && appState.remoteState?.phase === PHASES.PLAYING) {
+            sendWS({ type: appState.remoteState.paused ? 'HOST_RESUME' : 'HOST_PAUSE' });
+          }
+        } else if (e.code === 'ArrowRight') {
+          if (appState.viewMode === 'host_mode_a') {
+            if (appState.localGame.phase === PHASES.ROUND_INTRO) modeABeginPlaying();
+            else if (appState.localGame.phase === PHASES.ROUND_REVEAL) modeANextRoundIntro();
+          } else if (appState.viewMode === 'host_mode_c') {
+            if (appState.remoteState?.phase === PHASES.ROUND_INTRO) sendWS({ type: 'HOST_BEGIN_PLAY' });
+            else if (appState.remoteState?.phase === PHASES.ROUND_REVEAL) sendWS({ type: 'HOST_NEXT_ROUND' });
+          }
+        } else if (e.key === 'h' || e.key === 'H') {
+          if (appState.viewMode === 'host_mode_a' && appState.localGame.phase === PHASES.PLAYING) {
+            modeARevealOneHint();
+          } else if (appState.viewMode === 'host_mode_c' && appState.remoteState?.phase === PHASES.PLAYING) {
+            sendWS({ type: 'HOST_HINT' });
+          }
+        }
+      });
+    }
+
+    // ========================================================================
+    // 16. Bootstrap init()
+    // ========================================================================
+    function init() {
+      loadPersistedState();
+      initModeATeams();
+      setupEventListeners();
+
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = (params.get('room') || '').trim().toUpperCase();
+      if (roomParam && /^[A-Z0-9]{4,8}$/.test(roomParam)) {
+        appState.viewMode = 'player_mode_c';
+        appState.roomPin = roomParam;
+        connectModeC('player', roomParam);
+      } else {
+        appState.viewMode = 'host_mode_c';
+        appState.roomPin = generateRoomPin();
+        connectModeC('host', appState.roomPin);
+      }
+      renderStage();
+    }
+
+    init();
+  </script>
+
+  
+</body>
+</html>

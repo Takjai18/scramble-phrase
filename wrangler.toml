@@ -1,0 +1,17 @@
+name = "scramble-phrase"
+account_id = "db0374b37171e14e52b085a4b4f0d1dc"
+workers_dev = true
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "SCRAMBLE_ROOMS"
+class_name = "ScrambleRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ScrambleRoom"]
